@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F294A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="Vita" />
+  <meta name="app-package" content="ir.vita.app.v13" />
+  <title>Vita</title>
+  <style>
+        :root {
+      --primary: #0F766E;
+      --primary-dark: #115E59;
+      --primary-light: #E6F7F5;
+      --navy: #0F294A;
+      --navy-dark: #091B33;
+      --navy-light: #E8EFF8;
+      --medical-green: #0E8A78;
+      --medical-green-dark: #0A6659;
+      --medical-green-light: #E3F6F2;
+      --secondary: #EAB308;
+      --secondary-dark: #9A6700;
+      --secondary-light: #FEF9E7;
+      --accent: #0D9488;
+      --accent-light: #E6F7F5;
+      --mint: #5EEAD4;
+      --bg: #F2F7F6;
+      --card: rgba(255, 255, 255, 0.95);
+      --text: #0F294A;
+      --muted: #4C6778;
+      --border: #CBE0DE;
+      --radius: 18px;
+      --shadow: 0 4px 16px rgba(15, 41, 74, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 94px;
+      overscroll-behavior-y: none;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* Background Image Layer: put your image as bg.jpg next to index.html */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url("bg.jpg") center center / cover no-repeat;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(245, 250, 246, 0.86) 0%, rgba(245, 250, 246, 0.72) 55%, rgba(245, 250, 246, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, rgba(15, 41, 74, 0.98), rgba(22, 66, 117, 0.96));
+      color: #fff;
+      padding: 13px 16px 12px;
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.25);
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .app-date {
+      font-size: 11.5px;
+      opacity: 0.94;
+      margin-top: 2px;
+    }
+    .header-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .h-stat {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 14px;
+      padding: 6px 6px;
+      text-align: center;
+      font-size: 10.5px;
+    }
+    .h-stat strong {
+      display: block;
+      font-size: 13.5px;
+      margin-top: 2px;
+    }
+
+    /* Main Content */
+    .container {
+      padding: 13px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .tab-page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+      gap: 6px;
+    }
+    .badge {
+      font-size: 10.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-teal { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-yellow { background: var(--secondary-light); color: var(--secondary-dark); border: 1px solid #FDE68A; }
+    .badge-coral { background: var(--accent-light); color: #B91C3C; }
+    .badge-mint { background: #E6FAF5; color: #0F766E; }
+
+    /* Filter Chips */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.92);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, #0F294A, #0E8A78);
+      color: #fff;
+      border-color: #0F294A;
+    }
+
+    /* Medication List */
+    .med-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .med-item.done {
+      background: var(--primary-light);
+      border-color: var(--mint);
+    }
+    .med-info h4 { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .med-info p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+    .med-check {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: transparent;
+      background: #fff;
+    }
+    .med-item.done .med-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Timer Banner */
+    .timer-box {
+      background: var(--secondary-light);
+      border: 1.5px solid var(--secondary);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .timer-box.show { display: flex; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0E8A78, #0B6E60);
+      color: #fff;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(14, 138, 120, 0.24);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #1E3A5F, #0F294A);
+      color: #fff;
+      width: 100%;
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.18);
+    }
+    .btn-coral {
+      background: linear-gradient(135deg, #B45309, #92400E);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      width: 100%;
+    }
+    .btn-sm { padding: 7px 11px; font-size: 11.5px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      font-size: 13px;
+      background: rgba(245, 250, 246, 0.92);
+      color: var(--text);
+      margin-bottom: 8px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr;
+      gap: 6px;
+    }
+
+    /* Water 30 Glasses Grid */
+    .water-quick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .glasses-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .glass-cell {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .glass-cell.filled {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Drinks Grid */
+    .drink-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .drink-btn {
+      background: rgba(245, 250, 246, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .drink-btn:active { background: var(--primary-light); border-color: var(--primary); }
+    .drink-btn .icon { font-size: 18px; display: block; margin-bottom: 2px; }
+    .drink-btn span { font-size: 11.5px; font-weight: 700; }
+
+    /* Meal Preset Slots */
+    .preset-box {
+      background: rgba(245, 250, 246, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .preset-header {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preset-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #fff;
+      border: 1px solid #E6F0EC;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+    }
+    .preset-item:last-child { margin-bottom: 0; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      background: #E6F0EC;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Lists */
+    .log-list {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Lab File & Interpretation Box */
+    .lab-card-item {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .interp-box {
+      margin-top: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.65;
+    }
+
+    /* Encyclopedia Accordion */
+    .acc-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .acc-head {
+      padding: 11px 12px;
+      background: rgba(245, 250, 246, 0.95);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .acc-body {
+      display: none;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.75;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+    .acc-item.open .acc-body { display: block; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -3px 14px rgba(31, 61, 53, 0.08);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn .ico { font-size: 19px; }
+        .nav-btn.active {
+      color: #fff !important;
+      background: linear-gradient(135deg, rgba(14, 138, 120, 0.94), rgba(15, 41, 74, 0.88));
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(153, 246, 228, 0.65);
+      box-shadow: 0 6px 18px rgba(14, 138, 120, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .alert-note {
+      background: var(--accent-light);
+      border: 1px solid #FECDD6;
+      color: #9F1239;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    body.dark-mode {
+      --bg: #0F172A;
+      --card: rgba(30, 41, 59, 0.94);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #334155;
+      --primary-light: rgba(14, 138, 120, 0.24);
+      --secondary-light: rgba(253, 194, 43, 0.16);
+      --accent-light: rgba(232, 77, 106, 0.20);
+      background: #0F172A;
+      color: #F1F5F9;
+    }
+    body.dark-mode .bg-overlay {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.78) 55%, rgba(15, 23, 42, 0.92) 100%);
+    }
+    body.dark-mode .med-item,
+    body.dark-mode .lab-card-item,
+    body.dark-mode .preset-item,
+    body.dark-mode .glass-cell,
+    body.dark-mode .acc-body,
+    body.dark-mode .btn-outline {
+      background: #1E293B;
+      color: #F1F5F9;
+      border-color: #334155;
+    }
+    body.dark-mode .preset-box,
+    body.dark-mode .drink-btn,
+    body.dark-mode .acc-head,
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background: #0F172A;
+      color: #F1F5F9;
+      border-color: #334155;
+    }
+    body.dark-mode .bottom-nav {
+      background: rgba(15, 23, 42, 0.97);
+      border-top-color: #334155;
+    }
+    body.dark-mode .chip {
+      background: #1E293B;
+      color: #E2E8F0;
+      border-color: #334155;
+    }
+    body.dark-mode .chip.active {
+      background: linear-gradient(135deg, #0F294A, #0E8A78);
+      color: #fff;
+      border-color: #0F294A;
+    }
+    body.dark-mode #archiveSummary,
+    body.dark-mode .interp-box {
+      background: rgba(30, 41, 59, 0.95) !important;
+      color: #F1F5F9 !important;
+    }
+    body.dark-mode .btn-outline {
+      color: #E2E8F0;
+    }
+
+  
+    body { font-size: 15px; line-height: 1.7; }
+    .app-title { font-size: 20px; }
+    .app-date { font-size: 13px; }
+    .h-stat { font-size: 12px; padding: 8px; }
+    .h-stat strong { font-size: 16px; }
+    .card-title { font-size: 16.5px; }
+    .chip { font-size: 13px; padding: 9px 15px; }
+    .med-info h4 { font-size: 15.5px; }
+    .med-info p { font-size: 13px; }
+    .btn { font-size: 14.5px; padding: 12px 16px; min-height: 44px; }
+    .btn-sm { font-size: 13px; padding: 9px 13px; min-height: 38px; }
+    input, select, textarea { font-size: 14.5px; padding: 11px 13px; min-height: 44px; }
+    .log-item, .lab-card-item, .preset-item { font-size: 13.5px; }
+    .nav-btn { font-size: 12px; }
+    .nav-btn .ico { font-size: 22px; }
+    .alarm-banner {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 9999;
+      background: #0F294A;
+      color: #fff;
+      border: 2px solid #FDC22B;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .alarm-banner.show { display: block; }
+
+  
+    /* Clean Large UI & Touch Targets */
+    body { font-size: 18px !important; line-height: 1.85 !important; }
+    .app-title { font-size: 24px !important; }
+    .app-date { font-size: 15px !important; }
+    .h-stat { font-size: 14px !important; padding: 10px 8px !important; }
+    .h-stat strong { font-size: 19px !important; }
+    .card-title { font-size: 19px !important; }
+    .chip { font-size: 15.5px !important; padding: 12px 18px !important; min-height: 48px !important; }
+    .med-info h4 { font-size: 18px !important; }
+    .med-info p { font-size: 15px !important; }
+    .med-check { width: 40px !important; height: 40px !important; font-size: 20px !important; }
+    .btn { font-size: 17px !important; padding: 15px 20px !important; min-height: 54px !important; }
+    .btn-sm { font-size: 15.5px !important; padding: 12px 16px !important; min-height: 48px !important; }
+    input, select, textarea { font-size: 17px !important; padding: 14px 16px !important; min-height: 54px !important; }
+    .log-item, .lab-card-item, .preset-item { font-size: 16px !important; padding: 12px 10px !important; }
+    .glass-cell { font-size: 14px !important; padding: 10px 4px !important; min-height: 46px !important; }
+    .drink-btn span { font-size: 15px !important; }
+    .nav-btn { font-size: 14px !important; padding: 6px 2px !important; }
+    .nav-btn .ico { font-size: 26px !important; }
+    .del-btn { font-size: 21px !important; min-width: 42px; min-height: 42px; }
+
+  
+    /* Fixed Top Header Bar */
+    .app-header {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    body {
+      padding-top: 238px;
+    }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.22);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    
+  
+    /* Glassmorphic Active Indicator for Bottom Nav */
+    .bottom-nav {
+      gap: 6px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      position: relative;
+      border-radius: 16px;
+      padding: 6px 4px !important;
+      transition: all 0.22s ease;
+      border: 1px solid transparent;
+    }
+        .nav-btn.active {
+      color: #fff !important;
+      background: linear-gradient(135deg, rgba(14, 138, 120, 0.94), rgba(15, 41, 74, 0.88));
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(153, 246, 228, 0.65);
+      box-shadow: 0 6px 18px rgba(14, 138, 120, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+    body.dark-mode     .nav-btn.active {
+      color: #fff !important;
+      background: linear-gradient(135deg, rgba(14, 138, 120, 0.94), rgba(15, 41, 74, 0.88));
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(153, 246, 228, 0.65);
+      box-shadow: 0 6px 18px rgba(14, 138, 120, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+  
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #D1FAE5;
+      --navy: #0F294A;
+      --navy-dark: #091B33;
+      --navy-light: #E8EFF8;
+      --medical-green: #10B981;
+      --medical-green-dark: #059669;
+      --medical-green-light: #D1FAE5;
+      --secondary: #F97316;
+      --secondary-dark: #C2410C;
+      --secondary-light: #FFEDD5;
+      --accent: #14B8A6;
+      --accent-light: #CCFBF1;
+      --mint: #34D399;
+      --bg: #ECFDF5;
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #0F294A;
+      --muted: #3F6275;
+      --border: #A7F3D0;
+      --radius: 18px;
+      --shadow: 0 6px 20px rgba(5, 150, 105, 0.12);
+    }
+
+    /* Glassmorphic Orange Bottom Navigation */
+    .bottom-nav {
+      background: rgba(255, 247, 237, 0.78) !important;
+      backdrop-filter: blur(18px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+      border-top: 1px solid rgba(251, 146, 60, 0.45) !important;
+      box-shadow: 0 -8px 26px rgba(234, 88, 12, 0.16) !important;
+    }
+    .nav-btn {
+      color: #9A3412 !important;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(251, 146, 60, 0.25) !important;
+    }
+    .nav-btn.active {
+      color: #FFFFFF !important;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.92), rgba(234, 88, 12, 0.88)) !important;
+      border: 1px solid rgba(255, 237, 213, 0.85) !important;
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+      transform: translateY(-3px) !important;
+    }
+    body.dark-mode .bottom-nav {
+      background: rgba(30, 18, 10, 0.82) !important;
+      border-top-color: rgba(251, 146, 60, 0.35) !important;
+    }
+    body.dark-mode .nav-btn {
+      color: #FDBA74 !important;
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    /* Real LED Status Lamps */
+    .led-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #64748B;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.22);
+      transition: all 0.25s ease;
+    }
+    .led-dot.on {
+      background: #22C55E;
+      box-shadow: 0 0 10px #22C55E, 0 0 20px rgba(34, 197, 94, 0.65);
+    }
+    .led-dot.off {
+      background: #EF4444;
+      box-shadow: 0 0 10px #EF4444, 0 0 18px rgba(239, 68, 68, 0.6);
+    }
+    .led-dot.checking {
+      background: #F59E0B;
+      box-shadow: 0 0 10px #F59E0B;
+    }
+
+    /* 4 Ready Color Palettes */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .palette-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .palette-card.active {
+      border-color: #F97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+    }
+    .palette-swatches {
+      display: flex;
+      gap: 3px;
+    }
+    .palette-swatches span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    body.dark-mode .palette-card {
+      background: #0F172A;
+      color: #F1F5F9;
+    }
+
+  </style>
+</head>
+<body>
+  
+  <div id="alarmBanner" class="alarm-banner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <div style="font-size:16px;font-weight:800;">⏰ یادآور فعال Vita</div>
+        <div id="alarmBannerText" style="font-size:14px;margin-top:4px;">--</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="width:auto;" onclick="dismissAlarm()">تایید و قطع صدا</button>
+    </div>
+  </div>
+
+  <div class="bg-layer"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 2px;">
+      <div style="font-size:18px;font-weight:900;letter-spacing:0.3px;">Vita <span style="font-size:12px;opacity:.92;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;">v13</span></div>
+      <div id="todayDate" style="font-size:16px;font-weight:800;opacity:1;">--</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;">
+      <button class="h-stat" style="cursor:pointer;color:#fff;" onclick="jumpToSection('medList')" style="cursor:pointer;color:#fff;background:rgba(255,255,255,0.14);border-color:rgba(147,197,253,0.45);">💊 دارو<strong id="statMeds">۰ / ۶</strong></button>
+      <button class="h-stat" style="cursor:pointer;color:#fff;" onclick="jumpToSection('mealType')" style="cursor:pointer;color:#fff;background:rgba(255,255,255,0.14);border-color:rgba(147,197,253,0.45);">🍽️ کالری<strong id="statCal">۰</strong></button>
+      <button class="h-stat" style="cursor:pointer;color:#fff;" onclick="jumpToSection('waterControlsRow')" style="cursor:pointer;color:#fff;background:rgba(255,255,255,0.14);border-color:rgba(147,197,253,0.45);">💧 آب<strong id="statWater">۰ / ۳۰</strong></button>
+      <button class="h-stat" style="cursor:pointer;color:#fff;" onclick="toggleSettingsPanel()" style="cursor:pointer;color:#fff;background:rgba(14,138,120,0.38);border-color:rgba(94,234,212,0.55);">⚙️ تنظیمات<strong>باز</strong></button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+      <button type="button" class="btn btn-sm" style="background:rgba(0,0,0,0.26);color:#fff;border:1px solid rgba(255,255,255,0.28);padding:5px 9px;min-height:38px;font-size:11.5px;justify-content:space-between;" onclick="checkGitHubLive(true)">
+        <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;"><span id="ghLed" class="led-dot"></span><span id="ghBadge">GitHub: --</span></span>
+        <span style="opacity:.92;white-space:nowrap;">تست زنده</span>
+      </button>
+      <button type="button" class="btn btn-sm" style="background:rgba(0,0,0,0.26);color:#fff;border:1px solid rgba(255,255,255,0.28);padding:5px 9px;min-height:38px;font-size:11.5px;justify-content:space-between;" onclick="testGeminiConnection(true)">
+        <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;"><span id="aiLed" class="led-dot"></span><span id="aiConnStatus">AI: --</span></span>
+        <span style="opacity:.92;white-space:nowrap;">تست زنده</span>
+      </button>
+    </div>
+
+    <button class="btn btn-sm" style="margin-top:6px;width:100%;background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.28);padding:6px 10px;min-height:38px;font-size:12px;justify-content:space-between;" onclick="cycleMotivationQuote()">
+      <span id="motivationText">هر قدم کوچک در سلامتی، آینده بزرگی می‌سازد.</span>
+      <span style="opacity:.9;">🔄</span>
+    </button>
+    <span id="connBadge" style="display:none;"></span>
+  </header>
+
+  <main class="container">
+
+    <!-- پنل چرخ دنده و تنظیمات (افزودن و یا ویرایش) -->
+    <div id="settingsPanel" class="card" style="display:none;border:2px solid var(--primary);">
+      <div class="card-title">
+        <span>⚙️ تنظیمات، افزودن و ویرایش</span>
+        <button class="del-btn" onclick="toggleSettingsPanel()" style="cursor:pointer;color:#fff;background:rgba(14,138,120,0.38);border-color:rgba(94,234,212,0.55);">✕</button>
+      </div>
+
+            <!-- ۴ پالت رنگی آماده -->
+      <div class="preset-box" style="border:1.5px solid var(--secondary);">
+        <div class="preset-header"><span>🎨 ۴ پالت رنگی آماده</span><span class="badge badge-yellow" id="activePaletteBadge">سبز پزشکی لوکس</span></div>
+        <div class="palette-grid">
+          <button type="button" class="palette-card active" data-palette="med_emerald" onclick="applyColorPalette('med_emerald')">
+            <span>۱. سبز پزشکی لوکس</span>
+            <span class="palette-swatches"><i style="background:#059669;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#0F294A;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#F97316;width:12px;height:12px;border-radius:50%;display:inline-block;"></i></span>
+          </button>
+          <button type="button" class="palette-card" data-palette="crimson_vita" onclick="applyColorPalette('crimson_vita')">
+            <span>۲. یاقوتی و نارنجی</span>
+            <span class="palette-swatches"><i style="background:#DC2626;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#1E293B;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#FB923C;width:12px;height:12px;border-radius:50%;display:inline-block;"></i></span>
+          </button>
+          <button type="button" class="palette-card" data-palette="ocean_care" onclick="applyColorPalette('ocean_care')">
+            <span>۳. اقیانوسی و کهربایی</span>
+            <span class="palette-swatches"><i style="background:#0284C7;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#0F172A;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#F59E0B;width:12px;height:12px;border-radius:50%;display:inline-block;"></i></span>
+          </button>
+          <button type="button" class="palette-card" data-palette="mint_royal" onclick="applyColorPalette('mint_royal')">
+            <span>۴. نعنایی سلطنتی</span>
+            <span class="palette-swatches"><i style="background:#0D9488;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#134E4A;width:12px;height:12px;border-radius:50%;display:inline-block;"></i><i style="background:#EA580C;width:12px;height:12px;border-radius:50%;display:inline-block;"></i></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ظاهر برنامه: حالت شب/روز، رنگ کلیدها و بک‌گراند -->
+      <div class="preset-box">
+        <div class="preset-header"><span>🎨 ظاهر برنامه (حالت شب/روز، رنگ کلیدها و پس‌زمینه)</span></div>
+        <div class="row" style="align-items:center;margin-bottom:8px;">
+          <button class="btn btn-outline btn-sm" onclick="toggleDarkMode()" id="settingsThemeBtn">🌙 تغییر به حالت شب / روز</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:11.5px;white-space:nowrap;">رنگ کلیدها:</label>
+            <input type="color" id="cfgPrimaryColor" value="#0E8A78" style="height:36px;padding:2px;margin:0;cursor:pointer;" onchange="applyPrimaryColor(this.value)" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-sm" style="background:#0E8A78;color:#fff;padding:5px 10px;" onclick="applyPrimaryColor('#0E8A78')">قرمز</button>
+            <button class="btn btn-sm" style="background:#0F766E;color:#fff;padding:5px 10px;" onclick="applyPrimaryColor('#0F766E')">سبزآبی</button>
+            <button class="btn btn-sm" style="background:#1D4ED8;color:#fff;padding:5px 10px;" onclick="applyPrimaryColor('#1D4ED8')">آبی</button>
+            <button class="btn btn-sm" style="background:#B45309;color:#fff;padding:5px 10px;" onclick="applyPrimaryColor('#B45309')">کهربایی</button>
+          </div>
+          <input type="file" id="cfgBgFile" accept="image/*" style="font-size:11px;margin:0;" onchange="uploadBgImage(event)" />
+        </div>
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:11px;white-space:nowrap;">شفافیت پس‌زمینه:</label>
+            <input type="range" id="cfgBgOpacity" min="0" max="0.8" step="0.05" value="0.28" style="margin:0;" oninput="applyBgOpacity(this.value)" />
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="clearBgImage()">حذف عکس پس‌زمینه</button>
+        </div>
+      </div>
+
+      
+      <!-- اتصال آنلاین به هوش مصنوعی (Gemini API) -->
+      <div class="preset-box" style="border:1.5px solid var(--primary);">
+        <div class="preset-header"><span>🤖 اتصال آنلاین مشاور هوشمند (Gemini API)</span></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.6;">
+          کلید API خود را از Google AI Studio وارد کنید تا بخش «مشاور هوشمند» به‌صورت آنلاین پاسخ بدهد.
+        </div>
+        <input type="password" id="cfgGeminiApiKey" placeholder="کلید API را اینجا وارد کنید (AIza...)" style="direction:ltr;text-align:left;" />
+        <div class="row">
+          <button class="btn btn-primary btn-sm" onclick="saveGeminiKey()">💾 ذخیره کلید آنلاین</button>
+          <button class="btn btn-outline btn-sm" onclick="clearGeminiKey()">حذف کلید</button>
+        </div>
+        <div id="apiKeyStatus" style="font-size:12px;margin-top:6px;color:var(--muted);"></div>
+      </div>
+
+      <!-- ویرایش هدف کالری و قد -->
+      <div class="preset-box">
+        <div class="preset-header"><span>🎯 تنظیم هدف کالری روزانه و قد</span></div>
+        <div class="row">
+          <input type="number" id="cfgCalGoal" placeholder="هدف کالری (مثلاً 1800)" />
+          <input type="number" id="cfgHeight" placeholder="قد پیش‌فرض (سانتی‌متر)" />
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">ذخیره تنظیمات عمومی</button>
+      </div>
+
+      <!-- افزودن یا ویرایش دارو -->
+      <div class="preset-box">
+        <div class="preset-header"><span>💊 افزودن یا ویرایش دارو</span></div>
+        <div class="row">
+          <input type="text" id="editMedName" placeholder="نام دارو (انگلیسی یا فارسی)" />
+          <select id="editMedSlot">
+            <option value="morning">صبح و ناشتا</option>
+            <option value="snack">میان‌وعده</option>
+            <option value="evening">عصر و شب</option>
+          </select>
+        </div>
+        <input type="text" id="editMedFa" placeholder="توضیح زمان مصرف (مثلاً صبح ناشتا • با آب)" />
+        <div class="row">
+          <button class="btn btn-primary btn-sm" onclick="saveNewMed()">+ افزودن داروی جدید</button>
+          <select id="selectMedToEdit" onchange="loadMedToEdit()"><option value="">-- ویرایش داروی موجود --</option></select>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="updateExistingMed()">✏️ ذخیره تغییرات داروی انتخاب‌شده</button>
+      </div>
+
+      <!-- افزودن یا ویرایش آیتم‌های وعده‌های غذایی -->
+      <div class="preset-box">
+        <div class="preset-header"><span>🍽️ افزودن یا ویرایش وعده‌های غذایی</span></div>
+        <div class="row">
+          <select id="editPresetMeal" onchange="loadPresetListToEdit()">
+            <option value="صبحانه">صبحانه</option>
+            <option value="ناهار">ناهار</option>
+            <option value="شام">شام</option>
+            <option value="میان‌وعده صبح">میان‌وعده صبح</option>
+            <option value="میان‌وعده عصر">میان‌وعده عصر</option>
+          </select>
+          <select id="selectPresetToEdit" onchange="loadSinglePresetToEdit()"><option value="">-- انتخاب مورد برای ویرایش --</option></select>
+        </div>
+        <div class="row-3">
+          <input type="text" id="editPresetName" placeholder="نام خوراکی" />
+          <input type="number" id="editPresetGrams" placeholder="وزن (گرم)" />
+          <input type="number" id="editPresetCal100" placeholder="کالری/۱۰۰گرم" />
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" onclick="addOrUpdatePreset(false)">+ افزودن مورد جدید</button>
+          <button class="btn btn-secondary btn-sm" onclick="addOrUpdatePreset(true)">✏️ ویرایش مورد انتخاب‌شده</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- TAB 1: امروز (دارو، آب تا ۳۰ لیوان، نوشیدنی، غذا و کالری با وزن/گرم) -->
+    <section id="tab-today" class="tab-page active">
+
+      <div class="chip-row">
+        <button class="chip active" data-slot="all" onclick="filterMeds('all', this)">همه داروها</button>
+        <button class="chip" data-slot="morning" onclick="filterMeds('morning', this)">صبح و ناشتا</button>
+        <button class="chip" data-slot="snack" onclick="filterMeds('snack', this)">میان‌وعده</button>
+        <button class="chip" data-slot="evening" onclick="filterMeds('evening', this)">عصر و شب</button>
+      </div>
+
+      <div id="levoTimer" class="timer-box">
+        <span>⏳ فاصله تا صبحانه / قهوه (لووتیروکسین):</span>
+        <strong id="levoCountdown">45:00</strong>
+      </div>
+
+      <!-- 1. داروها -->
+      <div class="card">
+        <div class="card-title">
+          <span>💊 داروهای امروز</span>
+          <span class="badge badge-teal" id="medProgressBadge">۰٪ انجام شده</span>
+        </div>
+        <div id="medList"></div>
+
+                <div id="medInlineEditor" class="preset-box" style="display:none;margin-top:10px;border:1.5px solid var(--primary);">
+          <div class="preset-header">
+            <span>✏️ ویرایش دارو، تایم و آلارم</span>
+            <button class="del-btn" onclick="closeMedInlineEditor()">✕</button>
+          </div>
+          <div class="row">
+            <input type="text" id="inlineMedName" placeholder="نام دارو" />
+            <input type="time" id="inlineMedTime" value="08:00" />
+          </div>
+          <div class="row">
+            <select id="inlineMedSlot">
+              <option value="morning">صبح و ناشتا</option>
+              <option value="snack">میان‌وعده</option>
+              <option value="evening">عصر و شب</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:13px;margin-bottom:8px;">
+              <input type="checkbox" id="inlineMedAlarm" style="width:auto;min-height:auto;margin:0;" checked />
+              <span>آلارم ساعت دارو فعال باشد</span>
+            </label>
+          </div>
+          <input type="text" id="inlineMedNote" placeholder="توضیح مصرف" />
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="saveMedInlineEditor()">💾 ذخیره تغییرات</button>
+            <button class="btn btn-secondary btn-sm" onclick="addMedFromInlineEditor()">+ افزودن دارو</button>
+            <button class="btn btn-coral btn-sm" onclick="deleteMedFromInlineEditor()">🗑 حذف دارو</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="toggleMedManagePanel()">⚙️ ویرایش / حذف / اضافه دارو</button>
+
+        <div class="preset-box" id="medManagePanel" style="display:none;margin-top:10px;">
+          <div class="preset-header">
+            <span>➕ ثبت / ویرایش دارو (تا ۱۰ دارو در روز + تایم و آلارم)</span>
+            <span class="badge badge-teal" id="medCapBadge">حداکثر ۱۰ دارو</span>
+          </div>
+          <select id="quickMedSelect" onchange="onQuickMedSelectChange()" style="margin-bottom:8px;"></select>
+          <div class="row">
+            <input type="text" id="quickMedName" placeholder="نام دارو (مثلاً متفورمین)" />
+            <input type="time" id="quickMedTime" value="08:00" />
+          </div>
+          <div class="row">
+            <select id="quickMedSlot">
+              <option value="morning">صبح و ناشتا</option>
+              <option value="snack">میان‌وعده</option>
+              <option value="evening">عصر و شب</option>
+            </select>
+            <input type="text" id="quickMedNote" placeholder="توضیح مصرف" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="quickAddMed()">+ افزودن دارو</button>
+            <button class="btn btn-secondary btn-sm" id="btnSaveEditMed" style="display:none;" onclick="saveQuickEditMed()">💾 ذخیره ویرایش</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. مایعات: آب، چای، قهوه، دمنوش -->
+      <div class="card">
+        <div class="card-title">
+          <span>💧 مایعات</span>
+          <span class="badge badge-mint" id="waterTargetBadge">۰ از ۳۰</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="waterBar"></div></div>
+
+        <div id="waterControlsRow" class="water-quick" style="grid-template-columns:1fr 1fr 1.4fr;">
+          <button class="btn btn-primary btn-sm" onclick="addWaterGlasses(1)">+ افزودن</button>
+          <button class="btn btn-outline btn-sm" onclick="addWaterGlasses(-1)">- کم کردن</button>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <input type="number" id="waterExactInput" min="0" max="30" placeholder="عدد" style="margin:0;min-height:42px;padding:6px 8px;text-align:center;" />
+            <button class="btn btn-secondary btn-sm" style="width:auto;min-height:42px;padding:6px 10px;" onclick="setWaterExact()">ثبت</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:8px;">
+          <select id="liquidTypeSelect" onchange="toggleHerbalInput()">
+            <option value="آب">آب</option>
+            <option value="چای">چای</option>
+            <option value="قهوه">قهوه</option>
+            <option value="دمنوش">دمنوش</option>
+          </select>
+          <input type="text" id="herbalNameInput" placeholder="نوع دمنوش (مثلاً بابونه، نعنا، آویشن)" style="display:none;margin:0;" />
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addSelectedLiquid()">+ ثبت مایع</button>
+
+        <div class="log-list" id="drinkLog"></div>
+      </div>
+
+      <!-- 2. صبحانه، ناهار، شام و میان‌وعده (هر کدام ۱۰ مورد قابل تنظیم با وزن/گرم و کالری) -->
+      <div class="card">
+        <div class="card-title">
+          <span>🍽️ وعده‌ها، وزن/گرم و کالری</span>
+          <span class="badge badge-yellow" id="calBadge">هدف: ۱۸۰۰ کالری</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="calBar" style="background:var(--secondary);"></div></div>
+
+        <div class="row">
+          <select id="mealType" onchange="renderPresets()">
+            <option value="صبحانه">صبحانه (۱۰ مورد)</option>
+            <option value="ناهار">ناهار (۱۰ مورد)</option>
+            <option value="شام">شام (۱۰ مورد)</option>
+            <option value="میان‌وعده صبح">میان‌وعده صبح</option>
+            <option value="میان‌وعده عصر">میان‌وعده عصر</option>
+          </select>
+          <select id="presetSelect" onchange="applyPreset()"></select>
+        </div>
+
+        <div class="row-3">
+          <input type="text" id="mealName" placeholder="نام خوراکی" />
+          <input type="number" id="mealGrams" placeholder="وزن/گرم (مثلاً 100)" oninput="calcByGrams()" />
+          <input type="number" id="mealCal" placeholder="کالری" />
+        </div>
+        <div id="gramHint" style="font-size:11px;color:var(--muted);margin-bottom:6px;"></div>
+
+        <button class="btn btn-primary" onclick="addMeal()">+ ثبت در وعده امروز</button>
+
+        <!-- لیست ۱۰ موردی برای صبحانه، ناهار و شام + افزودن دستی -->
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="toggleMealMenuDrawer()" id="btnToggleMealMenu">📋 باز کردن لیست غذای این وعده</button>
+        </div>
+        <div id="tenItemsPanel" style="display:none;margin-top:8px;"></div>
+        <div class="preset-box" style="margin-top:8px;">
+          <div class="preset-header"><span>➕ افزودن دستی خوراکی به فهرست همین وعده</span></div>
+          <div class="row-3">
+            <input type="text" id="newPresetName" placeholder="نام خوراکی جدید" />
+            <input type="number" id="newPresetGrams" placeholder="وزن پیش‌فرض (گرم)" />
+            <input type="number" id="newPresetCal100" placeholder="کالری در ۱۰۰ گرم" />
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="addCustomPreset()">+ ذخیره در فهرست صبحانه/ناهار/شام</button>
+        </div>
+
+        <div class="log-list" id="mealLog"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: پایش (قند، وزن، آزمایشات PDF/عکس با دانلود و تفسیر) -->
+    <section id="tab-track" class="tab-page">
+
+      <!-- دایره سلامت و ثبت تا ۲ عدد قند در روز -->
+      <div class="card">
+        <div class="card-title">
+          <span>⭕ دایره سلامت و پیگیری قند خون (تا ۲ عدد در روز)</span>
+          <span class="badge badge-teal" id="bsDailyBadge">۰ / ۲ قند امروز</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;background:rgba(245,250,246,0.92);padding:10px;border-radius:14px;border:1px solid var(--border);margin-bottom:10px;">
+          <div style="text-align:center;">
+            <svg width="84" height="84" viewBox="0 0 84 84">
+              <circle cx="42" cy="42" r="34" fill="none" stroke="#E5E7EB" stroke-width="8"></circle>
+              <circle id="ringBsArc" cx="42" cy="42" r="34" fill="none" stroke="#0E8A78" stroke-width="8"
+                stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+                transform="rotate(-90 42 42)"></circle>
+            </svg>
+            <div style="font-size:11.5px;font-weight:800;">دایره پیگیری قند</div>
+            <div id="ringBsText" style="font-size:10.5px;color:var(--muted);">۰ از ۲ ثبت امروز</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="84" height="84" viewBox="0 0 84 84">
+              <circle cx="42" cy="42" r="34" fill="none" stroke="#E5E7EB" stroke-width="8"></circle>
+              <circle id="ringWeightArc" cx="42" cy="42" r="34" fill="none" stroke="#FDC22B" stroke-width="8"
+                stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+                transform="rotate(-90 42 42)"></circle>
+            </svg>
+            <div style="font-size:11.5px;font-weight:800;">دایره سلامت وزن</div>
+            <div id="ringWeightText" style="font-size:10.5px;color:var(--muted);">در انتظار ثبت</div>
+          </div>
+        </div>
+      <!-- 8. ثبت قند -->
+      <div class="card">
+        <div class="card-title">🩸 ثبت قند خون</div>
+        <div class="row">
+          <input type="number" id="bsValue" placeholder="عدد قند (تا ۲ بار در روز)" />
+          <select id="bsTime">
+            <option>ناشتا</option>
+            <option>۲ ساعت بعد از صبحانه</option>
+            <option>قبل از ناهار</option>
+            <option>۲ ساعت بعد از ناهار</option>
+            <option>قبل از شام</option>
+            <option>قبل از خواب</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="addBS()">ثبت قند خون</button>
+        <div class="log-list" id="bsLog"></div>
+      </div>
+
+      <!-- 7. ثبت وزن (حداقل هر ۳ روز یکبار + دایره سلامت) -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️ ثبت وزن و شاخص BMI</span>
+          <span class="badge badge-yellow" id="weightIntervalBadge">حداقل هر ۳ روز یکبار</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+          پیشنهاد پایش منظم: حداقل هر ۳ روز یک‌بار وزن خود را ثبت کنید تا دایره سلامت وزن به‌روز بماند.
+        </div>
+        <div class="row">
+          <input type="number" step="0.1" id="weightVal" placeholder="وزن (کیلوگرم)" />
+          <input type="number" id="heightVal" placeholder="قد (سانتی‌متر)" value="175" />
+        </div>
+        <button class="btn btn-secondary" onclick="addWeight()">ثبت وزن</button>
+        <div id="bmiResult" style="margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);"></div>
+        <div class="log-list" id="weightLog"></div>
+      </div>
+
+      <!-- بایگانی دائمی ۱۰ تا ۲۰ ساله و جستجو در سوابق روزانه -->
+      <div class="card">
+        <div class="card-title">
+          <span>🗂️ جستجو و تاریخچه دائمی روزها (۱۰ تا ۲۰ سال)</span>
+          <span class="badge badge-teal" id="archiveDaysBadge">۰ روز آرشیو شده</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+          تمام غذاها، مایعات، داروها، قند و وزن به‌صورت خودکار با تاریخ شمسی/میلادی آرشیو می‌شوند و با بروزرسانی یا نصب نسخه جدید پاک نمی‌شوند.
+        </div>
+        <div class="row">
+          <input type="text" id="archiveSearchInput" placeholder="جستجو (نام غذا، دارو، قند، تاریخ...)" oninput="renderArchiveHistory()" />
+          <input type="text" id="archiveDateFilter" placeholder="فیلتر تاریخ (مثلاً ۱۴۰۵/۰۹/۲۶)" oninput="renderArchiveHistory()" />
+        </div>
+        <div id="archiveHistoryList" class="log-list"></div>
+      </div>
+
+      <!-- 5. آزمایشات: PDF یا عکس + دانلود + تفسیر + نگهداری و بایگانی -->
+      <div class="card">
+        <div class="card-title">
+          <span>🧪 آزمایشات (PDF / عکس + تفسیر)</span>
+          <span class="badge badge-teal">بایگانی</span>
+        </div>
+        <div class="row">
+          <select id="labName">
+            <option>HbA1c (%)</option>
+            <option>FBS (قند ناشتا)</option>
+            <option>TSH (تیروئید)</option>
+            <option>ALT (آنزیم کبد)</option>
+            <option>AST (آنزیم کبد)</option>
+            <option>Triglycerides (تری‌گلیسیرید)</option>
+            <option>Creatinine (کلیه)</option>
+            <option>Calcium (کلسیم)</option>
+            <option>برگه آزمایش کامل</option>
+          </select>
+          <input type="text" id="labVal" placeholder="عدد یا نتیجه (مثلاً 6.4 یا 2.8)" />
+        </div>
+        <input type="text" id="labNote" placeholder="توضیحات / تاریخ آزمایش" />
+        <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">📎 پیوست فایل PDF یا عکس برگه آزمایش:</label>
+        <input type="file" id="labFile" accept="application/pdf,image/*" />
+        <button class="btn btn-primary" onclick="addLab()">ثبت، تفسیر و بایگانی آزمایش</button>
+        <div id="labList" style="margin-top:10px;"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB 3: دایرةالمعارف من -->
+    <section id="tab-info" class="tab-page">
+      <div class="alert-note">
+        ⚠️ <strong>توجه پزشکی:</strong> تفسیرهای داخل برنامه صرفاً راهنمای اولیه و آموزشی هستند و جایگزین نظر پزشک متخصص نیستند.
+      </div>
+
+      <div class="card">
+        <div class="card-title">📚 داروهای اختصاصی شما</div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>۱. لووتیروکسین ۱۰۰ (Levothyroxine)</span><span>⌄</span></div>
+          <div class="acc-body">برای جبران کم‌کاری تیروئید. حتماً <strong>صبح ناشتا با آب ساده</strong> و با فاصله ۳۰ تا ۶۰ دقیقه از صبحانه، قهوه، لبنیات و مکمل‌های کلسیم/آهن مصرف شود.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>۲. پپتیکر ۴۰ (Pepticare / پنتوپرازول)</span><span>⌄</span></div>
+          <div class="acc-body">کاهنده اسید معده. معمولاً پیش از وعده اصلی طبق نسخه پزشک. اگر قهوه یا غذای تند مصرف می‌کنید، مراقب تحریک معده باشید.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>۳. گلیکلازید ۳۰ آهسته‌رهش (Gliclazide ER)</span><span>⌄</span></div>
+          <div class="acc-body">کنترل قند خون در دیابت نوع ۲. همراه صبحانه مصرف می‌شود. <strong>هشدار افت قند:</strong> پس از مصرف آن وعده غذایی را حذف نکنید.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>۴. پگلیمت (Peglimet)</span><span>⌄</span></div>
+          <div class="acc-body">ترکیب گلیمپیراید و متفورمین برای کنترل قند. مصرف همراه غذا باعث کاهش عوارض گوارشی متفورمین می‌شود.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>۵. روزوواستاتین ۱۰ (Rosuvastatin)</span><span>⌄</span></div>
+          <div class="acc-body">کاهنده چربی خون و محافظت قلبی‌عروقی. در ساعت ثابت روز یا شب طبق نظر پزشک مصرف شود و آزمایش آنزیم کبدی دوره‌ای چک شود.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>۶. نکستایل کروفیت (Nextyle Crofit)</span><span>⌄</span></div>
+          <div class="acc-body">فرآورده/مکمل مصرفی شما. زمان دقیق مصرف را ثبت کنید تا با لووتیروکسین تداخل جذبی نداشته باشد.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🩺 نکات کلیدی بیماری‌های شما</div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>سنگ کلیه (احتمال کلسیمی)</span><span>⌄</span></div>
+          <div class="acc-body">نوشیدن آب کافی در طول روز (تقسیم‌شده)، کاهش نمک و پرهیز از زیاده‌روی در چای پررنگ و غذاهای بسیار شور بهترین راهکار پیشگیری است.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>کبد چرب و اضافه‌وزن</span><span>⌄</span></div>
+          <div class="acc-body">کاهش تدریجی وزن، حذف نوشابه‌ها و شیرینی‌های ساده، شام سبک و پیاده‌روی منظم (متناسب با وضعیت کمر) بیشترین تاثیر را دارند.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>مشکل دیسک کمر</span><span>⌄</span></div>
+          <div class="acc-body">هر ۴۵ دقیقه نشستن را با ۲ دقیقه برخاستن و کشش آرام قطع کنید. از خم شدن ناگهانی و بلند کردن اجسام سنگین پرهیز کنید.</div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)"><span>🚨 اقدام فوری افت قند خون (زیر ۷۰)</span><span>⌄</span></div>
+          <div class="acc-body">در صورت لرزش، تعریق سرد یا سرگیجه: فوراً ۱۵ گرم قند سریع (مثل نصف لیوان آب‌میوه یا ۳ حبه قند در آب) مصرف کنید و ۱۵ دقیقه بعد قند را دوباره چک کنید.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: پزشک (ضبط صدا + تبدیل صوت به متن + سوالات + بایگانی تلگرام و بله) -->
+    <section id="tab-doc" class="tab-page">
+
+      <!-- مشاور هوشمند (هوش مصنوعی مشاور) -->
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 هوش مصنوعی مشاور سلامت</span>
+          <span class="badge badge-teal">تحلیل داده‌های شما</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;line-height:1.6;">
+          سوال خود را بنویسید یا دکمه‌های سریع را بزنید تا بر اساس آخرین قند، وزن، آب و داروهای ثبت‌شده راهنمایی اولیه دریافت کنید.
+        </p>
+        <div class="row" style="margin-bottom:6px;">
+          <button class="btn btn-outline btn-sm" onclick="askAI('وضعیت قند خون و رژیم امروز من چطور است؟')">📊 تحلیل قند و کالری</button>
+          <button class="btn btn-outline btn-sm" onclick="askAI('تداخل یا نکات مهم داروهای من چیست؟')">💊 بررسی داروها</button>
+        </div>
+        <textarea id="aiPrompt" rows="2" placeholder="سوال خود را از هوش مصنوعی مشاور بپرسید..."></textarea>
+        <button class="btn btn-primary btn-sm" onclick="askAI()">✨ دریافت پاسخ مشاور هوشمند</button>
+        <div id="aiResponseBox" class="interp-box" style="display:none;margin-top:8px;"></div>
+      </div>
+
+      
+      <!-- ثبت پزشکان (دفترچه پزشکان) -->
+      <div class="card">
+        <div class="card-title">
+          <span>👨‍⚕️ ثبت و مدیریت پزشکان</span>
+          <span class="badge badge-teal" id="docCountBadge">۰ پزشک</span>
+        </div>
+        <div class="row">
+          <input type="text" id="regDocName" placeholder="نام پزشک (مثلاً دکتر رضایی)" />
+          <input type="text" id="regDocSpec" placeholder="تخصص (غدد، کلیه، قلب...)" />
+        </div>
+        <div class="row">
+          <input type="text" id="regDocPhone" placeholder="شماره یا آیدی تلگرام/بله" />
+          <input type="text" id="regDocNote" placeholder="نوبت یا یادداشت" />
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addRegisteredDoctor()">+ ثبت پزشک در پرونده</button>
+        <div class="log-list" id="registeredDocsLog"></div>
+      </div>
+
+      <!-- دکتر و مشاور آنلاین -->
+      <div class="card">
+        <div class="card-title">
+          <span>🩺 دکتر و مشاور آنلاین</span>
+          <span class="badge badge-yellow">ویزیت آنلاین</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;line-height:1.6;">
+          شماره/لینک پزشک یا مشاور آنلاین خود را ذخیره کنید تا با یک کلیک گزارش کامل امروز را برایشان بفرستید یا تماس بگیرید.
+        </p>
+        <div class="row">
+          <input type="text" id="onlineDocName" placeholder="نام پزشک یا مشاور" oninput="saveOnlineDoc()" />
+          <input type="text" id="onlineDocLink" placeholder="شماره تماس یا لینک تلگرام/بله" oninput="saveOnlineDoc()" />
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" onclick="sendToOnlineDoc()">📨 ارسال گزارش به پزشک آنلاین</button>
+          <button class="btn btn-outline btn-sm" onclick="callOnlineDoc()">📞 تماس / باز کردن لینک</button>
+        </div>
+      </div>
+
+      <!-- ضبط صدا و تبدیل صوت به متن برای ویزیت دکتر -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎙️ ضبط صدا و تبدیل صوت به متن (دکتر)</span>
+          <span class="badge badge-coral" id="recStatus">آماده</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;line-height:1.6;">
+          سوالات یا توصیه‌های پزشک را ضبط کنید و هم‌زمان به متن تبدیل کنید (در مرورگرهای پشتیبانی‌کننده از SpeechRecognition / MediaRecorder).
+        </p>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" id="btnStartRec" onclick="startVoiceNote()">🎤 شروع ضبط و تبدیل متن</button>
+          <button class="btn btn-coral btn-sm" id="btnStopRec" onclick="stopVoiceNote()">⏹ توقف ضبط</button>
+        </div>
+        <input type="text" id="voiceTitle" placeholder="عنوان ویزیت یا توضیح کوتاه (مثلاً ویزیت دکتر غدد)" />
+        <textarea id="voiceTranscript" rows="5" placeholder="مکان توضیح متنی، نکات پزشک یا متن تبدیل‌شده از صدا (کاملاً قابل ویرایش)..."></textarea>
+        <div id="audioPlayerWrap" style="margin-bottom:8px;"></div>
+        <button class="btn btn-secondary btn-sm" onclick="saveVoiceToDoctor()">💾 ذخیره یادداشت صوتی و متنی در پرونده دکتر</button>
+        <div class="log-list" id="voiceNotesLog"></div>
+      </div>
+
+      <!-- سوالات پزشک -->
+      <div class="card">
+        <div class="card-title">👨‍⚕️ سوالات برای ویزیت پزشک</div>
+        <input type="text" id="docQuestion" placeholder="سوال یا علامتی که می‌خواهید از دکتر بپرسید..." />
+        <button class="btn btn-primary" onclick="addDocQ()">+ افزودن به لیست ویزیت</button>
+        <div class="log-list" id="docQLog"></div>
+      </div>
+
+      <!-- بایگانی + اتصال به تلگرام و بله -->
+      <div class="card">
+        <div class="card-title">💾 بایگانی و اتصال به تلگرام و بله</div>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;line-height:1.6;">
+          اطلاعات به‌صورت مستقل در حافظه دستگاه ذخیره می‌شوند. می‌توانید مقصد بایگانی در <strong>تلگرام</strong> و <strong>بله</strong> را تنظیم کرده و گزارش‌ها و فایل بکاپ را ارسال یا ذخیره کنید.
+        </p>
+
+        <div class="row">
+          <input type="text" id="tgTarget" placeholder="شناسه/لینک تلگرام (مثلاً @my_archive)" oninput="saveMessengerTargets()" />
+          <input type="text" id="baleTarget" placeholder="شناسه/لینک بله (مثلاً @my_bale_archive)" oninput="saveMessengerTargets()" />
+        </div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn btn-outline btn-sm" style="border-color:#0284C7;color:#0369A1;" onclick="shareToMessenger('telegram')">✈️ اتصال و ارسال به تلگرام</button>
+          <button class="btn btn-outline btn-sm" style="border-color:#1E9E84;color:#157A65;" onclick="shareToMessenger('bale')">💬 اتصال و ارسال به بله</button>
+        </div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" onclick="exportBackup()">⬇️ دانلود بکاپ JSON</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">⬆️ بازیابی بکاپ</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+
+        <button class="btn btn-secondary btn-sm" onclick="copyArchiveText()">📋 کپی متن کامل گزارش و بایگانی</button>
+        <div id="archiveSummary" style="margin-top:8px;font-size:11.5px;color:var(--text);background:rgba(245,250,246,0.9);padding:8px 10px;border-radius:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🖨️ گزارش آماده برای دکتر</div>
+        <button class="btn btn-outline" onclick="window.print()">چاپ / ذخیره گزارش PDF</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('today', this)">
+      <span class="ico">🏠</span><span>امروز</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('track', this)">
+      <span class="ico">📊</span><span>پایش و آزمایش</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('info', this)">
+      <span class="ico">📚</span><span>دایرةالمعارف</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('doc', this)">
+      <span class="ico">🎙️</span><span>دکتر و بایگانی</span>
+    </button>
+  </nav>
+
+  <script>
+    const defaultMeds = [
+      { id: 1, slot: "morning", name: "Levothyroxine 100 mcg", fa: "لووتیروکسین ۱۰۰ • صبح ناشتا (با آب ساده)", done: false, levo: true },
+      { id: 2, slot: "meal", name: "Pepticare 40 mg", fa: "پپتیکر ۴۰ • پیش از وعده اصلی", done: false },
+      { id: 3, slot: "meal", name: "Gliclazide ER 30 mg", fa: "گلیکلازید ۳۰ آهسته‌رهش • همراه صبحانه", done: false },
+      { id: 4, slot: "meal", name: "Peglimet", fa: "پگلیمت • همراه غذا", done: false },
+      { id: 5, slot: "evening", name: "Rosuvastatin 10 mg", fa: "روزوواستاتین ۱۰ • عصر/شب", done: false },
+      { id: 6, slot: "evening", name: "Nextyle Crofit", fa: "نکستایل کروفیت • طبق زمان‌بندی", done: false }
+    ];
+
+    // 10 items per meal (grams & calories per 100g base)
+    const defaultPresets = {
+      "صبحانه": [
+        { name: "تخم مرغ آب‌پز", grams: 100, calPer100: 155 },
+        { name: "نان سنگک", grams: 60, calPer100: 260 },
+        { name: "پنیر کم‌چرب", grams: 45, calPer100: 170 },
+        { name: "گردو", grams: 15, calPer100: 654 },
+        { name: "خیار و گوجه", grams: 100, calPer100: 18 },
+        { name: "عدسی بدون روغن زیاد", grams: 150, calPer100: 115 },
+        { name: "جوی دوسر پرک", grams: 40, calPer100: 380 },
+        { name: "ماست یونانی کم‌چرب", grams: 120, calPer100: 73 },
+        { name: "زیتون", grams: 20, calPer100: 145 },
+        { name: "ارده کنجد (محدود)", grams: 15, calPer100: 595 }
+      ],
+      "ناهار": [
+        { name: "برنج قهوه‌ای / کته کم‌روغن", grams: 150, calPer100: 125 },
+        { name: "سینه مرغ گریل/آب‌پز", grams: 120, calPer100: 165 },
+        { name: "ماهی تن یا سفید پخته", grams: 120, calPer100: 140 },
+        { name: "خورشت سبزی کم‌روغن", grams: 180, calPer100: 95 },
+        { name: "خورشت قیمه کم‌روغن", grams: 180, calPer100: 110 },
+        { name: "سالاد فصل بدون سس چرب", grams: 150, calPer100: 25 },
+        { name: "خوراک لوبیا چیتی", grams: 150, calPer100: 120 },
+        { name: "کدو و بادمجان کبابی/بخارپز", grams: 150, calPer100: 35 },
+        { name: "گوشت گوساله کم‌چرب پخته", grams: 100, calPer100: 180 },
+        { name: "نان جو / سبوس‌دار", grams: 60, calPer100: 245 }
+      ],
+      "شام": [
+        { name: "سوپ جو و سبزیجات سبک", grams: 200, calPer100: 55 },
+        { name: "املت سبزیجات کم‌روغن", grams: 120, calPer100: 120 },
+        { name: "ماست و خیار و نعنا", grams: 150, calPer100: 60 },
+        { name: "خوراک مرغ و قارچ", grams: 130, calPer100: 135 },
+        { name: "سالاد سینه مرغ و کاهو", grams: 180, calPer100: 85 },
+        { name: "کوکو سبزی کم‌روغن", grams: 100, calPer100: 150 },
+        { name: "آش جو سبک بدون کشک زیاد", grams: 180, calPer100: 80 },
+        { name: "توفو یا پنیر کاتیج", grams: 100, calPer100: 98 },
+        { name: "سیب‌زمینی آب‌پز کوچک", grams: 100, calPer100: 77 },
+        { name: "نان سبوس‌دار سبک", grams: 40, calPer100: 245 }
+      ],
+      "میان‌وعده صبح": [
+        { name: "سیب متوسط", grams: 130, calPer100: 52 },
+        { name: "بادام خام", grams: 15, calPer100: 579 },
+        { name: "خیار و هویج", grams: 150, calPer100: 30 }
+      ],
+      "میان‌وعده عصر": [
+        { name: "گلابی یا پرتقال", grams: 140, calPer100: 50 },
+        { name: "ماست کم‌چرب", grams: 100, calPer100: 59 },
+        { name: "گردو و کشمش کم", grams: 20, calPer100: 450 }
+      ]
+    };
+
+    const rawPrimary = localStorage.getItem('vitaAppData_v1');
+    const rawVault = localStorage.getItem('vitaLongTermVault_v1');
+    let state = JSON.parse(rawPrimary || rawVault || 'null') || {
+      meds: defaultMeds,
+      waterGlasses: 0, // up to 30
+      drinks: [],
+      meals: [],
+      presets: defaultPresets,
+      bs: [],
+      weights: [],
+      labs: [],
+      docQs: [],
+      voiceNotes: []
+    };
+
+    if (!state.presets || !state.presets["صبحانه"] || state.presets["صبحانه"].length < 10) {
+      state.presets = defaultPresets;
+    }
+    ["صبحانه", "ناهار", "شام"].forEach(k => {
+      if (Array.isArray(state.presets[k]) && state.presets[k].length > 10) {
+        state.presets[k] = state.presets[k].slice(0, 10);
+      }
+    });
+
+    let currentFilter = 'all';
+    let timerInterval = null;
+    let recognition = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let currentAudioDataUrl = "";
+
+    function getTodayKey() {
+      const now = new Date();
+      const fa = now.toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      const iso = now.toISOString().slice(0, 10);
+      return { fa, iso, fullFa: now.toLocaleDateString('fa-IR') };
+    }
+
+    function syncDailyArchiveSnapshot() {
+      if (!state.dailyArchive) state.dailyArchive = {};
+      const tk = getTodayKey();
+      const key = `${tk.iso} (${tk.fa})`;
+      state.dailyArchive[key] = {
+        dateKey: key,
+        isoDate: tk.iso,
+        faDate: tk.fa,
+        fullFa: tk.fullFa,
+        waterGlasses: state.waterGlasses || 0,
+        drinks: JSON.parse(JSON.stringify(state.drinks || [])),
+        meals: JSON.parse(JSON.stringify(state.meals || [])),
+        medsDone: (state.meds || []).filter(m => m.done).map(m => ({ id: m.id, name: m.name, fa: m.fa })),
+        bsToday: (state.bs || []).filter(x => x.d === tk.fullFa || x.d === tk.fa),
+        weightsToday: (state.weights || []).filter(x => x.d === tk.fullFa || x.d === tk.fa),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function save() {
+      syncDailyArchiveSnapshot();
+      const payload = JSON.stringify(state);
+      localStorage.setItem('vitaAppData_v1', payload);
+      localStorage.setItem('vitaLongTermVault_v1', payload);
+      renderAll();
+    }
+
+    try {
+      const today = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+      document.getElementById('todayDate').textContent = today;
+    } catch(e) {
+      document.getElementById('todayDate').textContent = new Date().toLocaleDateString();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function filterMeds(slot, btn) {
+      currentFilter = slot;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+    function toggleAcc(el) { el.parentElement.classList.toggle('open'); }
+
+    function toggleMed(id) {
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      m.done = !m.done;
+      if (m.levo && m.done) startLevoTimer();
+      save();
+    }
+
+    function startLevoTimer() {
+      const box = document.getElementById('levoTimer');
+      box.classList.add('show');
+      let sec = 45 * 60;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById('levoCountdown').textContent = "زمان صبحانه ✅";
+          return;
+        }
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        document.getElementById('levoCountdown').textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
+
+    // Water up to 30 glasses
+    function addWaterGlasses(delta) {
+      state.waterGlasses = Math.max(0, Math.min(30, (state.waterGlasses || 0) + delta));
+      save();
+    }
+    function setWaterGlasses(val) {
+      state.waterGlasses = Math.max(0, Math.min(30, val));
+      save();
+    }
+
+    function addDrink(type, val) {
+      const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+      state.drinks.unshift({ type, val, time });
+      save();
+    }
+    function delDrink(idx) { state.drinks.splice(idx, 1); save(); }
+
+    // Presets & Grams calorie calculation
+    function renderPresets() {
+      const mealType = document.getElementById('mealType').value;
+      const list = (state.presets[mealType] || []).slice(0, ["صبحانه","ناهار","شام"].includes(mealType) ? 10 : 50);
+      const sel = document.getElementById('presetSelect');
+      sel.innerHTML = `<option value="">-- انتخاب از فهرست ${mealType} --</option>` +
+        list.map((item, idx) => `<option value="${idx}">${idx + 1}. ${item.name} (${item.grams} گرم)</option>`).join('');
+
+      // Show 10-item panel for صبحانه، ناهار، شام
+      const tenPanel = document.getElementById('tenItemsPanel');
+      if (["صبحانه", "ناهار", "شام"].includes(mealType)) {
+        tenPanel.innerHTML = `
+          <div class="preset-box">
+            <div class="preset-header">
+              <span>فهرست ۱۰ مورد ${mealType} (محاسبه با وزن/گرم)</span>
+              <span class="badge badge-teal">${list.length} مورد</span>
+            </div>
+            ${list.map((it, idx) => {
+              const estCal = Math.round((it.grams / 100) * it.calPer100);
+              return `<div class="preset-item">
+                <span><strong>${idx + 1}. ${it.name}</strong> — ${it.grams} گرم (~${estCal} کالری)</span>
+                <button class="btn btn-primary btn-sm" style="width:auto;padding:4px 9px;" onclick="quickAddPreset('${mealType}', ${idx})">+ ثبت</button>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        tenPanel.innerHTML = '';
+      }
+    }
+
+    function applyPreset() {
+      const mealType = document.getElementById('mealType').value;
+      const idx = document.getElementById('presetSelect').value;
+      if (idx === "") return;
+      const item = state.presets[mealType][idx];
+      if (!item) return;
+      document.getElementById('mealName').value = item.name;
+      document.getElementById('mealGrams').value = item.grams;
+      document.getElementById('mealCal').value = Math.round((item.grams / 100) * item.calPer100);
+      document.getElementById('gramHint').textContent = `نرخ مرجع: ${item.calPer100} کالری به ازای هر ۱۰۰ گرم`;
+    }
+
+    function calcByGrams() {
+      const mealType = document.getElementById('mealType').value;
+      const idx = document.getElementById('presetSelect').value;
+      const grams = parseFloat(document.getElementById('mealGrams').value) || 0;
+      if (grams <= 0) return;
+      if (idx !== "") {
+        const item = state.presets[mealType][idx];
+        if (item) {
+          document.getElementById('mealCal').value = Math.round((grams / 100) * item.calPer100);
+          return;
+        }
+      }
+      const name = (document.getElementById('mealName').value || '').trim();
+      const list = (state.presets && state.presets[mealType]) || [];
+      const found = list.find(it => it.name === name);
+      if (found) {
+        document.getElementById('mealCal').value = Math.round((grams / 100) * found.calPer100);
+      }
+    }
+
+    function quickAddPreset(mealType, idx) {
+      const item = state.presets[mealType][idx];
+      if (!item) return;
+      const grams = item.grams;
+      const cal = Math.round((grams / 100) * item.calPer100);
+      const nowDt = new Date(); const timeStr = nowDt.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }); const dateStr = nowDt.toLocaleDateString('fa-IR'); state.meals.unshift({ type: mealType, name: item.name, grams, cal, time: timeStr, date: dateStr });
+      save();
+    }
+
+    function calcMealCalories(type, name, grams, calInput) {
+      const g = parseFloat(grams) || 0;
+      const c = parseFloat(calInput) || 0;
+      if (c > 0) return Math.round(c);
+      const list = (state.presets && state.presets[type]) || [];
+      const found = list.find(it => it.name === name);
+      if (found && g > 0) return Math.round((g / 100) * (parseFloat(found.calPer100) || 0));
+      if (g > 0) return Math.round(g * 1.2);
+      return 0;
+    }
+
+    function addMeal() {
+      const type = document.getElementById('mealType').value;
+      const name = document.getElementById('mealName').value.trim();
+      const grams = parseFloat(document.getElementById('mealGrams').value) || 0;
+      const rawCal = document.getElementById('mealCal').value;
+      if (!name) return alert('نام خوراکی را وارد کنید');
+      const cal = calcMealCalories(type, name, grams, rawCal);
+      const nowDt = new Date(); const timeStr = nowDt.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }); const dateStr = nowDt.toLocaleDateString('fa-IR'); state.meals.unshift({ type, name, grams, cal, time: timeStr, date: dateStr });
+      document.getElementById('mealName').value = '';
+      document.getElementById('mealGrams').value = '';
+      document.getElementById('mealCal').value = '';
+      document.getElementById('gramHint').textContent = '';
+      save();
+    }
+    function delMeal(idx) { state.meals.splice(idx, 1); save(); }
+
+    // Blood sugar & Weight
+    function addBS() {
+      const val = parseInt(document.getElementById('bsValue').value);
+      const time = document.getElementById('bsTime').value;
+      if (!val) return alert('عدد قند خون را وارد کنید');
+      const d = new Date().toLocaleDateString('fa-IR');
+      const todayCount = state.bs.filter(x => x.d === d).length;
+      if (todayCount >= 2) {
+        return alert('امروز ۲ عدد قند خون ثبت شده است (سقف ثبت روزانه ۲ عدد است؛ برای ثبت عدد جدید می‌توانید یکی از موارد امروز را حذف کنید).');
+      }
+      state.bs.unshift({ val, time, d, ts: Date.now() });
+      document.getElementById('bsValue').value = '';
+      save();
+    }
+    function delBS(idx) { state.bs.splice(idx, 1); save(); }
+
+    function addWeight() {
+      const w = parseFloat(document.getElementById('weightVal').value);
+      const h = parseFloat(document.getElementById('heightVal').value) / 100;
+      if (!w || !h) return alert('وزن و قد را وارد کنید');
+      const bmi = (w / (h * h)).toFixed(1);
+      const d = new Date().toLocaleDateString('fa-IR');
+      state.weights.unshift({ w, bmi, d, ts: Date.now() });
+      document.getElementById('weightVal').value = '';
+      save();
+    }
+    function delWeight(idx) { state.weights.splice(idx, 1); save(); }
+
+    // Labs with PDF/Image + Interpretation + Download
+    function interpretLab(name, valStr) {
+      const num = parseFloat(String(valStr).replace(/[^0-9.]/g, ''));
+      if (name.includes("HbA1c") && !isNaN(num)) {
+        if (num < 5.7) return "محدوده نرمال (زیر ۵.۷٪) — کنترل قند سه‌ماهه مطلوب است.";
+        if (num < 6.5) return "محدوده پیش‌دیابت (۵.۷ تا ۶.۴٪) — نیاز به پایش منظم و کنترل تغذیه.";
+        return "محدوده دیابت (۶.۵٪ یا بالاتر) — بررسی روند کاهش با پزشک غدد توصیه می‌شود.";
+      }
+      if (name.includes("FBS") && !isNaN(num)) {
+        if (num < 70) return "قند ناشتا پایین‌تر از ۷۰ — در صورت علائم افت قند، فوراً با پزشک هماهنگ شود.";
+        if (num <= 126) return "نزدیک محدوده هدف یا مرزی — ثبت روزانه ناشتا و پس از غذا کمک‌کننده است.";
+        return "بالاتر از محدوده هدف ناشتا — بررسی پایبندی دارویی و رژیم غذایی با پزشک توصیه می‌شود.";
+      }
+      if (name.includes("TSH") && !isNaN(num)) {
+        if (num > 4.5) return "TSH بالاتر از محدوده معمول — ممکن است نشان‌دهنده کم‌کاری تیروئید یا نیاز به تنظیم دوز لووتیروکسین باشد.";
+        if (num < 0.4) return "TSH پایین‌تر از محدوده معمول — بررسی دوز لووتیروکسین توسط پزشک توصیه می‌شود.";
+        return "TSH در محدوده معمول قرار دارد.";
+      }
+      if ((name.includes("ALT") || name.includes("AST")) && !isNaN(num)) {
+        return num > 40
+          ? "آنزیم کبدی بالاتر از حد معمول — در زمینه کبد چرب و مصرف استاتین، پزشک باید بررسی کند."
+          : "آنزیم کبدی در محدوده قابل قبول گزارش شده است.";
+      }
+      if (name.includes("Triglycerides") && !isNaN(num)) {
+        return num >= 150
+          ? "تری‌گلیسیرید بالاتر از هدف — کاهش قندهای ساده، شیرینی، الکل/نوشابه و وزن اهمیت دارد."
+          : "تری‌گلیسیرید در محدوده مطلوب است.";
+      }
+      return "ثبت و بایگانی شد. برای تفسیر دقیق بالینی بر اساس رنج آزمایشگاه و شرایط فردی، برگه را به پزشک نشان دهید.";
+    }
+
+    function addLab() {
+      const name = document.getElementById('labName').value;
+      const val = document.getElementById('labVal').value.trim();
+      const note = document.getElementById('labNote').value.trim();
+      const fileInput = document.getElementById('labFile');
+      const file = fileInput.files[0];
+
+      const saveRecord = (fileData = null) => {
+        const displayVal = val || (file ? file.name : "بدون مقدار عددی");
+        const interp = interpretLab(name, displayVal);
+        state.labs.unshift({
+          name,
+          val: displayVal,
+          note: note || new Date().toLocaleDateString('fa-IR'),
+          interp,
+          fileData
+        });
+        document.getElementById('labVal').value = '';
+        document.getElementById('labNote').value = '';
+        fileInput.value = '';
+        save();
+      };
+
+      if (file) {
+        if (file.size > 3500000) {
+          alert("حجم فایل زیاد است؛ برای حفظ سرعت و فضای ذخیره محلی، فایل‌های زیر ۳.۵ مگابایت توصیه می‌شوند.");
+        }
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          saveRecord({
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            dataUrl: ev.target.result
+          });
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (!val) return alert("مقدار آزمایش یا فایل PDF/عکس را وارد کنید");
+        saveRecord(null);
+      }
+    }
+
+    function downloadLabFile(idx) {
+      const lab = state.labs[idx];
+      if (!lab || !lab.fileData) return;
+      const a = document.createElement('a');
+      a.href = lab.fileData.dataUrl;
+      a.download = lab.fileData.name;
+      a.click();
+    }
+
+    function delLab(idx) { state.labs.splice(idx, 1); save(); }
+
+    // Voice Recording & Speech-to-Text for Doctor
+    function startVoiceNote() {
+      const statusEl = document.getElementById('recStatus');
+      const transcriptEl = document.getElementById('voiceTranscript');
+
+      // 1. Audio Recording (MediaRecorder)
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = ev => {
+              currentAudioDataUrl = ev.target.result;
+              document.getElementById('audioPlayerWrap').innerHTML =
+                `<audio controls src="${currentAudioDataUrl}" style="width:100%;height:34px;"></audio>`;
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+        }).catch(() => {});
+      }
+
+      // 2. Speech to Text (Web Speech API)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'fa-IR';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = event => {
+          let finalText = '';
+          for (let i = 0; i < event.results.length; i++) {
+            finalText += event.results[i][0].transcript + ' ';
+          }
+          transcriptEl.value = finalText.trim();
+        };
+        recognition.onerror = () => {};
+        recognition.start();
+        statusEl.textContent = "در حال ضبط و تبدیل...";
+        statusEl.className = "badge badge-coral";
+      } else {
+        statusEl.textContent = "ضبط صوت فعال (تبدیل متن دستی)";
+        statusEl.className = "badge badge-yellow";
+      }
+    }
+
+    function stopVoiceNote() {
+      if (recognition) { try { recognition.stop(); } catch(e) {} }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stop(); } catch(e) {} }
+      const statusEl = document.getElementById('recStatus');
+      statusEl.textContent = "متوقف شد";
+      statusEl.className = "badge badge-teal";
+    }
+
+    function saveVoiceToDoctor() {
+      const vTitle = (document.getElementById('voiceTitle') ? document.getElementById('voiceTitle').value.trim() : '');
+      const rawText = document.getElementById('voiceTranscript').value.trim();
+      const text = vTitle ? `${vTitle} — ${rawText}` : rawText;
+      if (!text && !currentAudioDataUrl) return alert("ابتدا صدا ضبط کنید یا متن را وارد نمایید");
+      const time = new Date().toLocaleString('fa-IR');
+      state.voiceNotes.unshift({
+        text: text || "(فایل صوتی ثبت‌شده بدون متن)",
+        audio: currentAudioDataUrl || null,
+        time
+      });
+      document.getElementById('voiceTranscript').value = '';
+      if (document.getElementById('voiceTitle')) document.getElementById('voiceTitle').value = '';
+      document.getElementById('audioPlayerWrap').innerHTML = '';
+      currentAudioDataUrl = '';
+      save();
+    }
+
+    function delVoiceNote(idx) { state.voiceNotes.splice(idx, 1); save(); }
+
+    // Doctor Questions
+    function addDocQ() {
+      const q = document.getElementById('docQuestion').value.trim();
+      if (!q) return;
+      state.docQs.unshift(q);
+      document.getElementById('docQuestion').value = '';
+      save();
+    }
+    function delDocQ(idx) { state.docQs.splice(idx, 1); save(); }
+
+    // Archive, Telegram & Bale integration
+    function buildArchiveReport() {
+      const latestBS = state.bs[0] ? `${state.bs[0].val} (${state.bs[0].time})` : "ثبت نشده";
+      const latestW = state.weights[0] ? `${state.weights[0].w} kg (BMI: ${state.weights[0].bmi})` : "ثبت نشده";
+      const totalCal = state.meals.reduce((s, x) => s + x.cal, 0);
+      return [
+        "گزارش بایگانی Vita:",
+        `• آب امروز: ${state.waterGlasses || 0} از ۳۰ لیوان`,
+        `• کالری امروز: ${totalCal} کالری (${state.meals.length} وعده)`,
+        `• آخرین قند خون: ${latestBS}`,
+        `• آخرین وزن: ${latestW}`,
+        `• آزمایش‌های بایگانی‌شده: ${state.labs.length} مورد`,
+        `• یادداشت‌های صوتی/متنی دکتر: ${state.voiceNotes.length} مورد`,
+        `• سوالات پزشک: ${state.docQs.length} مورد`
+      ].join("\n");
+    }
+
+    function saveMessengerTargets() {
+      state.tgTarget = (document.getElementById('tgTarget').value || '').trim();
+      state.baleTarget = (document.getElementById('baleTarget').value || '').trim();
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+    }
+
+    function cleanHandle(val) {
+      return String(val || '').trim().replace(/^@/, '').replace(/^https?:\/\/(t\.me|telegram\.me|ble\.ir)\//i, '').replace(/\/+$/, '');
+    }
+
+    function shareToMessenger(platform) {
+      const report = buildArchiveReport();
+      const encoded = encodeURIComponent(report);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(report).catch(() => {});
+      }
+
+      if (platform === 'telegram') {
+        const handle = cleanHandle(state.tgTarget || document.getElementById('tgTarget').value);
+        if (handle) {
+          window.open(`https://t.me/${handle}`, '_blank');
+          alert(`متن بایگانی کپی شد و همگام‌سازی با تلگرام (${handle}) باز شد ✅`);
+        } else {
+          window.open(`https://t.me/share/url?url=&text=${encoded}`, '_blank');
+        }
+      } else {
+        const handle = cleanHandle(state.baleTarget || document.getElementById('baleTarget').value);
+        if (handle) {
+          window.open(`https://ble.ir/${handle}`, '_blank');
+          alert(`متن بایگانی کپی شد و صفحه بله (${handle}) باز شد ✅`);
+        } else {
+          window.open(`https://ble.ir/`, '_blank');
+          alert("متن بایگانی کپی شد؛ در پیام‌رسان بله وارد چت یا کانال بایگانی خود شوید و جایگذاری کنید ✅");
+        }
+      }
+    }
+
+    function copyArchiveText() {
+      const txt = buildArchiveReport();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => alert("متن بایگانی کپی شد ✅")).catch(() => alert(txt));
+      } else {
+        alert(txt);
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vita-v13-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.meds)) {
+            state = parsed;
+            save();
+            alert('بکاپ با موفقیت بازیابی شد ✅');
+          } else {
+            alert('فایل بکاپ معتبر نیست');
+          }
+        } catch(err) {
+          alert('خطا در خواندن فایل بکاپ');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDay() {
+      if (confirm('آیا تیک داروها، لیوان‌های آب، نوشیدنی‌ها و وعده‌های امروز برای شروع شمارش جدید صفر شوند؟ (سوابق آرشیو شده در تاریخچه ۱۰ تا ۲۰ ساله محفوظ می‌مانند)')) {
+        syncDailyArchiveSnapshot();
+        state.meds.forEach(m => m.done = false);
+        state.waterGlasses = 0;
+        state.drinks = [];
+        state.meals = [];
+        document.getElementById('levoTimer').classList.remove('show');
+        localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+        localStorage.setItem('vitaLongTermVault_v1', JSON.stringify(state));
+        renderAll();
+      }
+    }
+
+    function renderArchiveHistory() {
+      const box = document.getElementById('archiveHistoryList');
+      const badge = document.getElementById('archiveDaysBadge');
+      if (!box) return;
+      const arch = state.dailyArchive || {};
+      const keys = Object.keys(arch).sort().reverse();
+      if (badge) badge.textContent = `${keys.length} روز آرشیو شده`;
+
+      const q = (document.getElementById('archiveSearchInput')?.value || '').trim().toLowerCase();
+      const df = (document.getElementById('archiveDateFilter')?.value || '').trim();
+
+      const filtered = keys.filter(k => {
+        const rec = arch[k];
+        if (df && !k.includes(df) && !(rec.faDate || '').includes(df) && !(rec.isoDate || '').includes(df)) {
+          return false;
+        }
+        if (!q) return true;
+        const blob = JSON.stringify(rec).toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div style="font-size:11.5px;color:var(--muted);padding:6px;">موردی مطابق جستجو در آرشیو روزانه یافت نشد.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.slice(0, 60).map(k => {
+        const r = arch[k];
+        const mealTxt = (r.meals || []).map(m => `${m.name}${m.grams ? ` (${m.grams}g)` : ''} [${m.cal}k]`).join('، ') || 'ثبت نشده';
+        const drinkTxt = (r.drinks || []).map(d => d.type).join('، ') || 'فقط آب';
+        const medTxt = (r.medsDone || []).map(m => m.name).join('، ') || 'بدون تیک';
+        const bsTxt = (r.bsToday || []).map(b => `${b.val} (${b.time})`).join('، ') || 'ثبت نشده';
+        return `<div class="lab-card-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>📅 ${r.fullFa || r.faDate}</strong>
+            <span class="badge badge-mint">💧 ${r.waterGlasses || 0} لیوان</span>
+          </div>
+          <div style="margin-top:6px;line-height:1.65;font-size:11.5px;">
+            <div><strong>🍽️ غذا:</strong> ${mealTxt}</div>
+            <div><strong>🥤 مایعات:</strong> آب (${r.waterGlasses || 0} لیوان) • ${drinkTxt}</div>
+            <div><strong>💊 داروهای مصرفی:</strong> ${medTxt}</div>
+            <div><strong>🩸 قند خون:</strong> ${bsTxt}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      // Meds
+      const filteredMeds = currentFilter === 'all' ? state.meds : state.meds.filter(m => m.slot === currentFilter);
+      document.getElementById('medList').innerHTML = filteredMeds.map(m => `
+        <div class="med-item ${m.done ? 'done' : ''}" onclick="toggleMed(${m.id})">
+          <div class="med-info" style="min-width:0;flex:1;">
+            <h4>${m.name} <span class="badge badge-yellow">⏰ ${m.time || '08:00'}</span></h4>
+            <p>${m.fa}</p>
+          </div>
+          <div class="med-check">✓</div>
+        </div>
+      `).join('');
+
+      const doneCount = state.meds.filter(m => m.done).length;
+      const pct = Math.round((doneCount / state.meds.length) * 100);
+      document.getElementById('statMeds').textContent = `${doneCount} / ${state.meds.length}`;
+      document.getElementById('medProgressBadge').textContent = `${pct}٪ انجام شده`;
+
+      // Water up to 30 glasses
+      const wg = state.waterGlasses || 0;
+      document.getElementById('statWater').textContent = `${wg} / ۳۰`;
+      document.getElementById('waterTargetBadge').textContent = `${wg} از ۳۰ لیوان`;
+      document.getElementById('waterBar').style.width = Math.min(100, (wg / 30) * 100) + '%';
+
+      if (document.getElementById('glassesGrid')) document.getElementById('glassesGrid').innerHTML = Array.from({ length: 30 }, (_, i) => {
+        const num = i + 1;
+        const filled = num <= wg;
+        return `<div class="glass-cell ${filled ? 'filled' : ''}" onclick="setWaterGlasses(${num === wg ? num - 1 : num})">💧${num}</div>`;
+      }).join('');
+
+      // Drinks
+      document.getElementById('drinkLog').innerHTML = state.drinks.map((x, i) => `
+        <div class="log-item">
+          <span>${x.type} — ${x.time}</span>
+          <button class="del-btn" onclick="delDrink(${i})">✕</button>
+        </div>
+      `).join('');
+
+      // Meals with grams & calories
+      const calGoal = state.calGoal || 1800;
+      document.getElementById('calBadge').textContent = `هدف: ${calGoal} کالری`;
+      const totalCal = state.meals.reduce((s, x) => s + x.cal, 0);
+      document.getElementById('statCal').textContent = totalCal;
+      document.getElementById('calBar').style.width = Math.min(100, (totalCal / calGoal) * 100) + '%';
+      document.getElementById('mealLog').innerHTML = state.meals.map((x, i) => `
+        <div class="log-item">
+          <span><strong>${x.type}:</strong> ${x.name}${x.grams ? ` (${x.grams} گرم)` : ''} — <strong>${x.cal} کالری</strong> <span style="font-size:12px;color:var(--muted);">(${x.time || ''} ${x.date ? '• ' + x.date : ''})</span></span>
+          <button class="del-btn" onclick="delMeal(${i})">✕</button>
+        </div>
+      `).join('');
+
+      // Blood Sugar (up to 2 per day) + Ring
+      const todayFa = new Date().toLocaleDateString('fa-IR');
+      const todayBsCount = state.bs.filter(x => x.d === todayFa).length;
+      const circ = 213.6;
+      if (document.getElementById('bsDailyBadge')) {
+        document.getElementById('bsDailyBadge').textContent = `${todayBsCount} / ۲ قند امروز`;
+      }
+      if (document.getElementById('ringBsText')) {
+        document.getElementById('ringBsText').textContent = `${todayBsCount} از ۲ ثبت امروز`;
+      }
+      if (document.getElementById('ringBsArc')) {
+        const bsPct = Math.min(1, todayBsCount / 2);
+        document.getElementById('ringBsArc').style.strokeDashoffset = circ * (1 - bsPct);
+      }
+
+      document.getElementById('bsLog').innerHTML = state.bs.map((x, i) => {
+        const cls = x.val < 70 ? 'badge-coral' : (x.val <= 140 ? 'badge-teal' : 'badge-yellow');
+        return `<div class="log-item">
+          <span><span class="badge ${cls}">${x.val}</span> ${x.time} (${x.d})</span>
+          <button class="del-btn" onclick="delBS(${i})">✕</button>
+        </div>`;
+      }).join('');
+
+      // Weight (at least every 3 days) + Ring
+      let wPct = 0;
+      let wStatusText = "در انتظار ثبت";
+      let wBadgeText = "حداقل هر ۳ روز یکبار";
+      if (state.weights.length > 0) {
+        const latestW = state.weights[0];
+        document.getElementById('bmiResult').textContent = `آخرین BMI شما: ${latestW.bmi} | آخرین وزن: ${latestW.w} کیلوگرم`;
+        const elapsedDays = latestW.ts ? (Date.now() - latestW.ts) / (1000 * 60 * 60 * 24) : 0;
+        if (elapsedDays <= 3) {
+          wPct = 1;
+          wStatusText = `به‌روز (هر ۳ روز) • BMI ${latestW.bmi}`;
+          wBadgeText = "بازه ۳ روزه رعایت شده ✅";
+        } else {
+          wPct = 0.45;
+          wStatusText = `${Math.floor(elapsedDays)} روز از آخرین وزن`;
+          wBadgeText = "زمان ثبت وزن رسیده ⚠️";
+        }
+      }
+      if (document.getElementById('ringWeightArc')) {
+        document.getElementById('ringWeightArc').style.strokeDashoffset = circ * (1 - wPct);
+      }
+      if (document.getElementById('ringWeightText')) {
+        document.getElementById('ringWeightText').textContent = wStatusText;
+      }
+      if (document.getElementById('weightIntervalBadge')) {
+        document.getElementById('weightIntervalBadge').textContent = wBadgeText;
+      }
+      document.getElementById('weightLog').innerHTML = state.weights.map((x, i) => `
+        <div class="log-item">
+          <span><strong>${x.w} کیلوگرم</strong> (BMI: ${x.bmi}) — ${x.d}</span>
+          <button class="del-btn" onclick="delWeight(${i})">✕</button>
+        </div>
+      `).join('');
+
+      // Labs with file download & interpretation
+      document.getElementById('labList').innerHTML = state.labs.map((x, i) => `
+        <div class="lab-card-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div><strong>${x.name}:</strong> ${x.val} <span style="color:var(--muted);">(${x.note})</span></div>
+            <button class="del-btn" onclick="delLab(${i})">✕</button>
+          </div>
+          ${x.fileData ? `
+            <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;padding:6px 8px;border-radius:10px;">
+              <span style="font-size:11px;">📎 ${x.fileData.name}</span>
+              <button class="btn btn-outline btn-sm" style="width:auto;padding:4px 10px;" onclick="downloadLabFile(${i})">⬇️ دانلود فایل</button>
+            </div>
+          ` : ''}
+          <div class="interp-box">🩺 <strong>تفسیر:</strong> ${x.interp}</div>
+        </div>
+      `).join('');
+
+      // Voice Notes
+      document.getElementById('voiceNotesLog').innerHTML = state.voiceNotes.map((v, i) => `
+        <div class="log-item">
+          <div style="width:100%;">
+            <div style="font-weight:700;margin-bottom:4px;">📝 ${v.text}</div>
+            ${v.audio ? `<audio controls src="${v.audio}" style="width:100%;height:30px;margin-bottom:4px;"></audio>` : ''}
+            <div style="font-size:10.5px;color:var(--muted);">${v.time}</div>
+          </div>
+          <button class="del-btn" onclick="delVoiceNote(${i})">✕</button>
+        </div>
+      `).join('');
+
+      // Doctor Q
+      document.getElementById('docQLog').innerHTML = state.docQs.map((q, i) => `
+        <div class="log-item">
+          <span>❓ ${q}</span>
+          <button class="del-btn" onclick="delDocQ(${i})">✕</button>
+        </div>
+      `).join('');
+
+      if (document.getElementById('tgTarget') && document.activeElement !== document.getElementById('tgTarget')) {
+        document.getElementById('tgTarget').value = state.tgTarget || '';
+      }
+      if (document.getElementById('onlineDocName') && document.activeElement !== document.getElementById('onlineDocName')) {
+        document.getElementById('onlineDocName').value = state.onlineDocName || '';
+      }
+      if (document.getElementById('onlineDocLink') && document.activeElement !== document.getElementById('onlineDocLink')) {
+        document.getElementById('onlineDocLink').value = state.onlineDocLink || '';
+      }
+      if (document.getElementById('baleTarget') && document.activeElement !== document.getElementById('baleTarget')) {
+        document.getElementById('baleTarget').value = state.baleTarget || '';
+      }
+
+      document.getElementById('archiveSummary').innerHTML = `
+        <strong>وضعیت بایگانی:</strong>
+        ${state.bs.length} قند • ${state.weights.length} وزن • ${state.labs.length} آزمایش • ${state.voiceNotes.length} یادداشت صوتی • ${state.docQs.length} سوال
+      `;
+
+      
+    if (!state.doctors) state.doctors = [];
+    if (!state.mealAlarms) state.mealAlarms = [
+      { id: 1, meal: "صبحانه", time: "08:00", enabled: true },
+      { id: 2, meal: "ناهار", time: "13:30", enabled: true },
+      { id: 3, meal: "شام", time: "20:30", enabled: true }
+    ];
+    state.meds = (state.meds || []).map((m, idx) => ({
+      ...m,
+      time: m.time || (m.slot === 'morning' ? '07:30' : (m.slot === 'meal' ? '08:30' : '21:00')),
+      alarm: m.alarm !== false
+    }));
+
+    let editingMedId = null;
+    let alarmAudioCtx = null;
+    let alarmBeepTimer = null;
+    let firedAlarmKeys = new Set();
+
+    function playAlarmSound() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!alarmAudioCtx) alarmAudioCtx = new Ctx();
+        const osc = alarmAudioCtx.createOscillator();
+        const gain = alarmAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(alarmAudioCtx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); }, 500);
+      } catch(e) {}
+    }
+
+    function triggerAlarm(msg) {
+      playAlarmSound();
+      if (alarmBeepTimer) clearInterval(alarmBeepTimer);
+      alarmBeepTimer = setInterval(playAlarmSound, 2500);
+      const banner = document.getElementById('alarmBanner');
+      const txt = document.getElementById('alarmBannerText');
+      if (banner && txt) {
+        txt.textContent = msg;
+        banner.classList.add('show');
+      }
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification('Vita', { body: msg });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(p => {
+            if (p === 'granted') new Notification('Vita', { body: msg });
+          }).catch(() => {});
+        }
+      }
+    }
+
+    function dismissAlarm() {
+      if (alarmBeepTimer) { clearInterval(alarmBeepTimer); alarmBeepTimer = null; }
+      const banner = document.getElementById('alarmBanner');
+      if (banner) banner.classList.remove('show');
+    }
+
+    
+    window.onQuickMedSelectChange = function() {
+      const sel = document.getElementById('quickMedSelect');
+      if (!sel) return;
+      const id = parseInt(sel.value, 10);
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      editingMedId = m.id;
+      document.getElementById('quickMedName').value = m.name || '';
+      document.getElementById('quickMedTime').value = m.time || '08:00';
+      document.getElementById('quickMedSlot').value = m.slot || 'morning';
+      document.getElementById('quickMedNote').value = (m.fa || '').split('•')[0].trim();
+      document.getElementById('btnSaveEditMed').style.display = 'inline-flex';
+    };
+    
+    function quickAddMed() {
+      if ((state.meds || []).length >= 10) {
+        return alert('حداکثر ۱۰ دارو در روز مجاز است. برای تغییر، یکی از داروها را ویرایش یا حذف کنید.');
+      }
+      const name = document.getElementById('quickMedName').value.trim();
+      const time = document.getElementById('quickMedTime').value || '08:00';
+      const slot = document.getElementById('quickMedSlot').value;
+      const note = document.getElementById('quickMedNote').value.trim() || 'طبق دستور پزشک';
+      if (!name) return alert('نام دارو را وارد کنید');
+      const nextId = state.meds.reduce((mx, x) => Math.max(mx, x.id || 0), 0) + 1;
+      state.meds.push({ id: nextId, slot, name, fa: `${note} • ساعت ${time}`, time, alarm: true, done: false });
+      document.getElementById('quickMedName').value = '';
+      document.getElementById('quickMedNote').value = '';
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      save();
+    }
+
+    function startEditMed(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      editingMedId = id;
+      document.getElementById('quickMedName').value = m.name;
+      document.getElementById('quickMedTime').value = m.time || '08:00';
+      document.getElementById('quickMedSlot').value = m.slot || 'morning';
+      document.getElementById('quickMedNote').value = (m.fa || '').split('•')[0].trim();
+      document.getElementById('btnSaveEditMed').style.display = 'inline-flex';
+      document.getElementById('quickMedName').focus();
+    }
+
+    function saveQuickEditMed() {
+      if (editingMedId === null) return;
+      const m = state.meds.find(x => x.id === editingMedId);
+      if (!m) return;
+      const name = document.getElementById('quickMedName').value.trim();
+      const time = document.getElementById('quickMedTime').value || '08:00';
+      const slot = document.getElementById('quickMedSlot').value;
+      const note = document.getElementById('quickMedNote').value.trim() || 'طبق دستور پزشک';
+      if (name) m.name = name;
+      m.time = time;
+      m.slot = slot;
+      m.fa = `${note} • ساعت ${time}`;
+      editingMedId = null;
+      document.getElementById('btnSaveEditMed').style.display = 'none';
+      document.getElementById('quickMedName').value = '';
+      document.getElementById('quickMedNote').value = '';
+      save();
+    }
+
+    function deleteMedItem(id, ev) {
+      if (ev) ev.stopPropagation();
+      state.meds = state.meds.filter(x => x.id !== id);
+      save();
+    }
+
+    function addMealAlarm() {
+      const meal = document.getElementById('mealAlarmType').value;
+      const time = document.getElementById('mealAlarmTime').value;
+      if (!time) return alert('ساعت آلارم را انتخاب کنید');
+      const nextId = (state.mealAlarms || []).reduce((mx, x) => Math.max(mx, x.id || 0), 0) + 1;
+      state.mealAlarms.push({ id: nextId, meal, time, enabled: true });
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      save();
+    }
+
+    function toggleMealAlarm(id) {
+      const a = (state.mealAlarms || []).find(x => x.id === id);
+      if (!a) return;
+      a.enabled = !a.enabled;
+      save();
+    }
+
+    function deleteMealAlarm(id) {
+      state.mealAlarms = (state.mealAlarms || []).filter(x => x.id !== id);
+      save();
+    }
+
+    function addRegisteredDoctor() {
+      const name = document.getElementById('regDocName').value.trim();
+      const spec = document.getElementById('regDocSpec').value.trim() || 'عمومی';
+      const phone = document.getElementById('regDocPhone').value.trim();
+      const note = document.getElementById('regDocNote').value.trim();
+      if (!name) return alert('نام پزشک را وارد کنید');
+      state.doctors.unshift({ id: Date.now(), name, spec, phone, note });
+      document.getElementById('regDocName').value = '';
+      document.getElementById('regDocSpec').value = '';
+      document.getElementById('regDocPhone').value = '';
+      document.getElementById('regDocNote').value = '';
+      if (document.getElementById('onlineDocName')) {
+        document.getElementById('onlineDocName').value = name;
+        state.onlineDocName = name;
+      }
+      if (phone && document.getElementById('onlineDocLink')) {
+        document.getElementById('onlineDocLink').value = phone;
+        state.onlineDocLink = phone;
+      }
+      save();
+    }
+
+    function useRegisteredDoctor(idx) {
+      const d = state.doctors[idx];
+      if (!d) return;
+      state.onlineDocName = d.name;
+      state.onlineDocLink = d.phone || '';
+      if (document.getElementById('onlineDocName')) document.getElementById('onlineDocName').value = d.name;
+      if (document.getElementById('onlineDocLink')) document.getElementById('onlineDocLink').value = d.phone || '';
+      save();
+      alert(`پزشک «${d.name}» برای ویزیت آنلاین انتخاب شد ✅`);
+    }
+
+    function deleteRegisteredDoctor(idx) {
+      state.doctors.splice(idx, 1);
+      save();
+    }
+
+    // Check alarms every 20 seconds
+    setInterval(() => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const cur = `${hh}:${mm}`;
+      const dayKey = now.toISOString().slice(0, 10);
+
+      (state.meds || []).forEach(m => {
+        if (!m.done && m.alarm !== false && m.time === cur) {
+          const k = `${dayKey}-med-${m.id}-${cur}`;
+          if (!firedAlarmKeys.has(k)) {
+            firedAlarmKeys.add(k);
+            triggerAlarm(`زمان مصرف دارو: ${m.name} (${m.fa})`);
+          }
+        }
+      });
+
+      (state.mealAlarms || []).forEach(a => {
+        if (a.enabled && a.time === cur) {
+          const k = `${dayKey}-meal-${a.id}-${cur}`;
+          if (!firedAlarmKeys.has(k)) {
+            firedAlarmKeys.add(k);
+            triggerAlarm(`زمان وعده غذایی: ${a.meal} (${cur})`);
+          }
+        }
+      });
+    }, 20000);
+
+
+      const qSel = document.getElementById('quickMedSelect');
+      if (qSel) {
+        qSel.innerHTML = '<option value="">-- انتخاب دارو برای ویرایش --</option>' +
+          state.meds.map(m => `<option value="${m.id}" ${editingMedId === m.id ? 'selected' : ''}>${m.name} (${m.time || '08:00'})</option>`).join('');
+      }
+      if (document.getElementById('medCapBadge')) {
+        document.getElementById('medCapBadge').textContent = `${state.meds.length} از ۱۰ دارو`;
+      }
+      document.getElementById('medList').innerHTML = filteredMeds.map(m => `
+        <div class="med-item ${m.done ? 'done' : ''}" onclick="toggleMed(${m.id})">
+          <div class="med-info" style="min-width:0;flex:1;">
+            <h4>${m.name} <span class="badge badge-yellow">⏰ ${m.time || '08:00'}</span></h4>
+            <p>${m.fa}</p>
+          </div>
+          <div class="med-check">✓</div>
+        </div>
+      `).join('');
+
+      if (document.getElementById('mealAlarmLog')) {
+        document.getElementById('mealAlarmLog').innerHTML = (state.mealAlarms || []).map(a => `
+          <div class="log-item">
+            <span>⏰ <strong>${a.meal}</strong> — ساعت <strong>${a.time}</strong> (${a.enabled ? 'فعال' : 'خاموش'})</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" style="width:auto;padding:4px 8px;min-height:30px;" onclick="toggleMealAlarm(${a.id})">${a.enabled ? 'خاموش' : 'روشن'}</button>
+              <button class="del-btn" onclick="deleteMealAlarm(${a.id})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (document.getElementById('docCountBadge')) {
+        document.getElementById('docCountBadge').textContent = `${(state.doctors || []).length} پزشک`;
+      }
+      if (document.getElementById('registeredDocsLog')) {
+        document.getElementById('registeredDocsLog').innerHTML = (state.doctors || []).map((d, i) => `
+          <div class="log-item">
+            <div>
+              <strong>👨‍⚕️ ${d.name}</strong> <span class="badge badge-mint">${d.spec}</span>
+              <div style="font-size:12px;color:var(--muted);">${d.phone || 'بدون شماره'} ${d.note ? '• ' + d.note : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" style="width:auto;padding:4px 8px;min-height:30px;" onclick="useRegisteredDoctor(${i})">انتخاب</button>
+              <button class="del-btn" onclick="deleteRegisteredDoctor(${i})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderPresets();
+      renderArchiveHistory();
+    }
+
+    // Add custom preset item to breakfast/lunch/dinner
+    function addCustomPreset() {
+      const mealType = document.getElementById('mealType').value;
+      const name = document.getElementById('newPresetName').value.trim();
+      const grams = parseFloat(document.getElementById('newPresetGrams').value) || 100;
+      const calPer100 = parseFloat(document.getElementById('newPresetCal100').value) || 0;
+      if (!name) return alert('نام خوراکی جدید را وارد کنید');
+      if (!state.presets[mealType]) state.presets[mealType] = [];
+      state.presets[mealType].push({ name, grams, calPer100 });
+      document.getElementById('newPresetName').value = '';
+      document.getElementById('newPresetGrams').value = '';
+      document.getElementById('newPresetCal100').value = '';
+      save();
+      alert(`«${name}» به فهرست ${mealType} اضافه شد ✅`);
+    }
+
+    // Online Doctor helpers
+    function saveOnlineDoc() {
+      state.onlineDocName = (document.getElementById('onlineDocName').value || '').trim();
+      state.onlineDocLink = (document.getElementById('onlineDocLink').value || '').trim();
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+    }
+
+    function sendToOnlineDoc() {
+      const report = buildArchiveReport();
+      const target = (state.onlineDocLink || document.getElementById('onlineDocLink').value || '').trim();
+      if (navigator.clipboard) navigator.clipboard.writeText(report).catch(() => {});
+      if (!target) {
+        alert("گزارش کامل کپی شد ✅\nشماره یا لینک پزشک آنلاین را هم وارد کنید تا مستقیم باز شود.");
+        return;
+      }
+      if (/^[0-9+]+$/.test(target.replace(/\s/g, ''))) {
+        window.open(`sms:${target.replace(/\s/g, '')}?body=${encodeURIComponent(report)}`, '_blank');
+      } else {
+        const url = target.startsWith('http') ? target : `https://t.me/${cleanHandle(target)}`;
+        window.open(url, '_blank');
+      }
+    }
+
+    function callOnlineDoc() {
+      const target = (state.onlineDocLink || document.getElementById('onlineDocLink').value || '').trim();
+      if (!target) return alert("ابتدا شماره یا لینک پزشک آنلاین را وارد کنید");
+      if (/^[0-9+]+$/.test(target.replace(/\s/g, ''))) {
+        window.open(`tel:${target.replace(/\s/g, '')}`, '_blank');
+      } else {
+        const url = target.startsWith('http') ? target : `https://t.me/${cleanHandle(target)}`;
+        window.open(url, '_blank');
+      }
+    }
+
+    // AI Health Advisor (rule-based local analysis of user's own logged data)
+    function askAI(presetQuery) {
+      const q = (presetQuery || document.getElementById('aiPrompt').value || '').trim();
+      const box = document.getElementById('aiResponseBox');
+      box.style.display = 'block';
+      const wg = state.waterGlasses || 0;
+      const totalCal = state.meals.reduce((s, x) => s + x.cal, 0);
+      const latestBS = state.bs[0];
+      const doneMeds = state.meds.filter(m => m.done).length;
+      const lines = [];
+
+      if (q.includes("دارو") || q.includes("تداخل")) {
+        lines.push("• لووتیروکسین ۱۰۰ را ناشتا با آب ساده و با فاصله ۳۰ تا ۶۰ دقیقه از صبحانه، قهوه و مکمل‌ها مصرف کنید.");
+        lines.push("• گلیکلازید و پگلیمت را همراه غذا بخورید تا ریسک افت قند و ناراحتی معده کم شود.");
+        lines.push(`• امروز ${doneMeds} از ${state.meds.length} داروی خود را تیک زده‌اید.`);
+      } else {
+        lines.push(`• مصرف آب امروز: ${wg} از ۳۰ لیوان ${wg < 8 ? '(پیشنهاد: مصرف آب را کمی بیشتر کنید)' : '(روند خوبی دارد)'}.`);
+        lines.push(`• کالری ثبت‌شده امروز: ${totalCal} کالری ${totalCal > 1800 ? '(کمی بالاتر از هدف ۱۸۰۰)' : '(در محدوده مناسب)'}.`);
+        if (latestBS) {
+          lines.push(`• آخرین قند خون (${latestBS.time}): ${latestBS.val} ${latestBS.val < 70 ? '⚠️ پایین — خطر افت قند' : (latestBS.val > 140 ? '⚠️ بالاتر از محدوده هدف' : '✅ در محدوده مناسب')}.`);
+        } else {
+          lines.push("• هنوز قند خون امروز ثبت نشده است.");
+        }
+        lines.push("• یادآوری: این تحلیل اولیه و آموزشی است و جایگزین تشخیص پزشک نیست.");
+      }
+
+      box.innerHTML = `<strong>🤖 پاسخ مشاور هوشمند:</strong><br>` + lines.join("<br>");
+    }
+
+    
+    function toggleSettingsPanel() {
+      const p = document.getElementById('settingsPanel');
+      if (!p) return;
+      const open = p.style.display === 'none' || !p.style.display;
+      p.style.display = open ? 'block' : 'none';
+      if (open) {
+        document.getElementById('cfgCalGoal').value = state.calGoal || 1800;
+        document.getElementById('cfgHeight').value = state.heightCm || document.getElementById('heightVal').value || 175;
+        populateMedEditDropdown();
+        loadPresetListToEdit();
+      }
+    }
+
+    function saveGeneralSettings() {
+      const calGoal = parseInt(document.getElementById('cfgCalGoal').value) || 1800;
+      const heightCm = parseInt(document.getElementById('cfgHeight').value) || 175;
+      state.calGoal = calGoal;
+      state.heightCm = heightCm;
+      if (document.getElementById('heightVal')) document.getElementById('heightVal').value = heightCm;
+      save();
+      alert('تنظیمات عمومی ذخیره شد ✅');
+    }
+
+    function populateMedEditDropdown() {
+      const sel = document.getElementById('selectMedToEdit');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- ویرایش داروی موجود --</option>` +
+        state.meds.map((m, idx) => `<option value="${idx}">${idx + 1}. ${m.name}</option>`).join('');
+    }
+
+    function loadMedToEdit() {
+      const idx = document.getElementById('selectMedToEdit').value;
+      if (idx === "") return;
+      const m = state.meds[idx];
+      if (!m) return;
+      document.getElementById('editMedName').value = m.name;
+      document.getElementById('editMedSlot').value = m.slot;
+      document.getElementById('editMedFa').value = m.fa;
+    }
+
+    function saveNewMed() {
+      const name = document.getElementById('editMedName').value.trim();
+      const slot = document.getElementById('editMedSlot').value;
+      const fa = document.getElementById('editMedFa').value.trim() || 'طبق دستور پزشک';
+      if (!name) return alert('نام دارو را وارد کنید');
+      const nextId = state.meds.reduce((mx, x) => Math.max(mx, x.id || 0), 0) + 1;
+      state.meds.push({ id: nextId, slot, name, fa, done: false });
+      document.getElementById('editMedName').value = '';
+      document.getElementById('editMedFa').value = '';
+      save();
+      populateMedEditDropdown();
+      alert('داروی جدید اضافه شد ✅');
+    }
+
+    function updateExistingMed() {
+      const idx = document.getElementById('selectMedToEdit').value;
+      if (idx === "") return alert('ابتدا یک دارو را برای ویرایش انتخاب کنید');
+      const m = state.meds[idx];
+      if (!m) return;
+      const name = document.getElementById('editMedName').value.trim();
+      const slot = document.getElementById('editMedSlot').value;
+      const fa = document.getElementById('editMedFa').value.trim();
+      if (name) m.name = name;
+      m.slot = slot;
+      if (fa) m.fa = fa;
+      save();
+      populateMedEditDropdown();
+      alert('دارو با موفقیت ویرایش شد ✅');
+    }
+
+    function loadPresetListToEdit() {
+      const meal = document.getElementById('editPresetMeal').value;
+      const sel = document.getElementById('selectPresetToEdit');
+      if (!sel) return;
+      const list = state.presets[meal] || [];
+      sel.innerHTML = `<option value="">-- انتخاب مورد برای ویرایش --</option>` +
+        list.map((it, idx) => `<option value="${idx}">${idx + 1}. ${it.name} (${it.grams}g)</option>`).join('');
+    }
+
+    function loadSinglePresetToEdit() {
+      const meal = document.getElementById('editPresetMeal').value;
+      const idx = document.getElementById('selectPresetToEdit').value;
+      if (idx === "") return;
+      const it = (state.presets[meal] || [])[idx];
+      if (!it) return;
+      document.getElementById('editPresetName').value = it.name;
+      document.getElementById('editPresetGrams').value = it.grams;
+      document.getElementById('editPresetCal100').value = it.calPer100;
+    }
+
+    function addOrUpdatePreset(isEdit) {
+      const meal = document.getElementById('editPresetMeal').value;
+      const idx = document.getElementById('selectPresetToEdit').value;
+      const name = document.getElementById('editPresetName').value.trim();
+      const grams = parseFloat(document.getElementById('editPresetGrams').value) || 100;
+      const calPer100 = parseFloat(document.getElementById('editPresetCal100').value) || 0;
+      if (!name) return alert('نام خوراکی را وارد کنید');
+      if (!state.presets[meal]) state.presets[meal] = [];
+      if (isEdit) {
+        if (idx === "") return alert('یک مورد را برای ویرایش انتخاب کنید');
+        state.presets[meal][idx] = { name, grams, calPer100 };
+        alert('آیتم با موفقیت ویرایش شد ✅');
+      } else {
+        state.presets[meal].push({ name, grams, calPer100 });
+        alert('آیتم جدید اضافه شد ✅');
+      }
+      document.getElementById('editPresetName').value = '';
+      document.getElementById('editPresetGrams').value = '';
+      document.getElementById('editPresetCal100').value = '';
+      save();
+      loadPresetListToEdit();
+    }
+
+
+    function applyAppearanceSettings() {
+      const th = state.theme || {};
+      if (th.darkMode) {
+        document.body.classList.add('dark-mode');
+        if (document.getElementById('themeToggleBtn')) document.getElementById('themeToggleBtn').textContent = '☀️';
+        if (document.getElementById('settingsThemeBtn')) document.getElementById('settingsThemeBtn').textContent = '☀️ تغییر به حالت روز';
+      } else {
+        document.body.classList.remove('dark-mode');
+        if (document.getElementById('themeToggleBtn')) document.getElementById('themeToggleBtn').textContent = '🌙';
+        if (document.getElementById('settingsThemeBtn')) document.getElementById('settingsThemeBtn').textContent = '🌙 تغییر به حالت شب';
+      }
+      if (th.primaryColor) {
+        document.documentElement.style.setProperty('--primary', th.primaryColor);
+        document.documentElement.style.setProperty('--primary-dark', th.primaryColor);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', th.primaryColor);
+        if (document.getElementById('cfgPrimaryColor')) document.getElementById('cfgPrimaryColor').value = th.primaryColor;
+      }
+      const bgLayer = document.querySelector('.bg-layer');
+      if (bgLayer) {
+        if (th.bgDataUrl) {
+          bgLayer.style.backgroundImage = `url("${th.bgDataUrl}")`;
+        } else if (th.bgDataUrl === '') {
+          bgLayer.style.backgroundImage = 'none';
+        }
+        if (typeof th.bgOpacity === 'number') {
+          bgLayer.style.opacity = th.bgOpacity;
+          if (document.getElementById('cfgBgOpacity')) document.getElementById('cfgBgOpacity').value = th.bgOpacity;
+        }
+      }
+    }
+
+    function toggleDarkMode() {
+      if (!state.theme) state.theme = {};
+      state.theme.darkMode = !state.theme.darkMode;
+      
+    function toggleMedAlarm(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      m.alarm = (m.alarm === false) ? true : false;
+      if (m.alarm && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      save();
+    }
+
+    function testMedAlarm(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      triggerAlarm(`تست آلارم دارو: ${m.name} (${m.time || '08:00'})`);
+    }
+
+    function updateConnectionStatus() {
+      const connEl = document.getElementById('connBadge');
+      const ghEl = document.getElementById('ghBadge');
+      const isOnline = navigator.onLine;
+      const isGitHubPages = location.hostname.includes('github.io');
+      if (connEl) {
+        connEl.textContent = isOnline ? '🟢 آنلاین (متصل به اینترنت)' : '🔴 آفلاین (بدون اینترنت)';
+      }
+      if (ghEl) {
+        ghEl.textContent = isGitHubPages
+          ? `✅ متصل به GitHub Pages (${location.host})`
+          : '📁 حالت فایل محلی (غیر GitHub Pages)';
+      }
+    }
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+
+    updateConnectionStatus();
+    
+    let activeInlineMedId = null;
+
+    function openMedInlineEditor(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      activeInlineMedId = id;
+      document.getElementById('inlineMedName').value = m.name || '';
+      document.getElementById('inlineMedTime').value = m.time || '08:00';
+      document.getElementById('inlineMedSlot').value = m.slot || 'morning';
+      document.getElementById('inlineMedAlarm').checked = (m.alarm !== false);
+      document.getElementById('inlineMedNote').value = (m.fa || '').split('•')[0].trim();
+      const panel = document.getElementById('medInlineEditor');
+      if (panel) panel.style.display = 'block';
+    }
+
+    function closeMedInlineEditor() {
+      activeInlineMedId = null;
+      const panel = document.getElementById('medInlineEditor');
+      if (panel) panel.style.display = 'none';
+    }
+
+    function saveMedInlineEditor() {
+      if (activeInlineMedId === null) return;
+      const m = state.meds.find(x => x.id === activeInlineMedId);
+      if (!m) return;
+      const name = document.getElementById('inlineMedName').value.trim();
+      const time = document.getElementById('inlineMedTime').value || '08:00';
+      const slot = document.getElementById('inlineMedSlot').value;
+      const alarm = document.getElementById('inlineMedAlarm').checked;
+      const note = document.getElementById('inlineMedNote').value.trim() || 'طبق دستور پزشک';
+      if (name) m.name = name;
+      m.time = time;
+      m.slot = slot;
+      m.alarm = alarm;
+      m.fa = `${note} • ساعت ${time} • ${alarm ? 'آلارم روشن' : 'آلارم خاموش'}`;
+      if (alarm && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      closeMedInlineEditor();
+      save();
+    }
+
+    
+    function addMedFromInlineEditor() {
+      if ((state.meds || []).length >= 10) return alert('حداکثر ۱۰ دارو مجاز است.');
+      const name = (document.getElementById('inlineMedName').value || '').trim();
+      const time = document.getElementById('inlineMedTime').value || '08:00';
+      const slot = document.getElementById('inlineMedSlot').value;
+      const alarm = document.getElementById('inlineMedAlarm').checked;
+      const note = (document.getElementById('inlineMedNote').value || '').trim() || 'طبق دستور پزشک';
+      if (!name) return alert('نام داروی جدید را وارد کنید');
+      const nextId = state.meds.reduce((mx, x) => Math.max(mx, x.id || 0), 0) + 1;
+      state.meds.push({ id: nextId, slot, name, time, alarm, fa: `${note} • ساعت ${time} • ${alarm ? 'آلارم روشن' : 'آلارم خاموش'}`, done: false });
+      closeMedInlineEditor();
+      save();
+    }
+
+    function deleteMedFromInlineEditor() {
+      if (activeInlineMedId === null) return;
+      state.meds = state.meds.filter(x => x.id !== activeInlineMedId);
+      closeMedInlineEditor();
+      save();
+    }
+
+    
+    window.openMedInlineEditor = function(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      activeInlineMedId = id;
+      const nEl = document.getElementById('inlineMedName');
+      const tEl = document.getElementById('inlineMedTime');
+      const sEl = document.getElementById('inlineMedSlot');
+      const aEl = document.getElementById('inlineMedAlarm');
+      const ntEl = document.getElementById('inlineMedNote');
+      if (nEl) nEl.value = m.name || '';
+      if (tEl) tEl.value = m.time || '08:00';
+      if (sEl) sEl.value = m.slot || 'morning';
+      if (aEl) aEl.checked = (m.alarm !== false);
+      if (ntEl) ntEl.value = (m.fa || '').split('•')[0].trim();
+      const panel = document.getElementById('medInlineEditor');
+      if (panel) {
+        panel.style.display = 'block';
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+    
+    function toggleMedManagePanel() {
+      const p = document.getElementById('medManagePanel');
+      if (!p) return;
+      const open = (p.style.display === 'none' || !p.style.display);
+      p.style.display = open ? 'block' : 'none';
+      if (open && state.meds && state.meds.length) {
+        const first = state.meds[0];
+        editingMedId = first.id;
+        document.getElementById('quickMedName').value = first.name || '';
+        document.getElementById('quickMedTime').value = first.time || '08:00';
+        document.getElementById('quickMedSlot').value = first.slot || 'morning';
+        document.getElementById('quickMedNote').value = (first.fa || '').split('•')[0].trim();
+        document.getElementById('btnSaveEditMed').style.display = 'inline-flex';
+      }
+    }
+
+    function saveGeminiKey() {
+      const inp = document.getElementById('cfgGeminiApiKey');
+      const key = (inp ? inp.value : '').trim();
+      if (!key) return alert('کلید Gemini API را وارد کنید');
+      state.geminiApiKey = key;
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+      localStorage.setItem('vitaLongTermVault_v1', JSON.stringify(state));
+      updateGeminiKeyStatus();
+      alert('کلید آنلاین Gemini ذخیره شد ✅');
+    }
+
+    function clearGeminiKey() {
+      state.geminiApiKey = '';
+      if (document.getElementById('cfgGeminiApiKey')) document.getElementById('cfgGeminiApiKey').value = '';
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+      localStorage.setItem('vitaLongTermVault_v1', JSON.stringify(state));
+      updateGeminiKeyStatus();
+    }
+
+    function updateGeminiKeyStatus() {
+      const st = document.getElementById('apiKeyStatus');
+      const bar = document.getElementById('aiConnStatus');
+      const hasKey = !!(state.geminiApiKey && state.geminiApiKey.trim());
+      if (st) {
+        st.textContent = hasKey ? '✅ کلید API ذخیره شده است (آماده پاسخ آنلاین)' : '⚪ کلیدی ثبت نشده است (حالت مشاور محلی)';
+      }
+      if (bar) {
+        bar.textContent = hasKey ? '🟢 هوش مصنوعی: کلید API آماده است' : '⚪ هوش مصنوعی: اتصال زنده به چت نیست (کلید وارد کنید)';
+      }
+    }
+
+    async function testGeminiConnection() {
+      const bar = document.getElementById('aiConnStatus');
+      const key = (state.geminiApiKey || '').trim();
+      if (!key) {
+        if (bar) bar.textContent = '⚠️ اتصال مستقیم به چت برقرار نیست؛ کلید API را در تنظیمات وارد کنید';
+        alert('اتصال مستقیم و لحظه‌ای به چت در نسخه تحت‌وب فعال نیست. برای اتصال آنلاین، کلید Gemini API را در «⚙️ تنظیمات» وارد کنید.');
+        return;
+      }
+      if (bar) bar.textContent = '🔄 در حال تست اتصال به Gemini API...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (res.ok) {
+          if (bar) bar.textContent = '✅ متصل به Gemini API (آنلاین)';
+          alert('اتصال به Gemini API برقرار است ✅');
+        } else {
+          if (bar) bar.textContent = '❌ خطا در کلید یا اتصال API';
+          alert('کلید API تایید نشد یا دسترسی شبکه محدود است.');
+        }
+      } catch (e) {
+        if (bar) bar.textContent = '🔴 خطای شبکه در تست اتصال';
+      }
+    }
+
+    updateGeminiKeyStatus();
+    
+    let liveConnTimer = null;
+
+    function toggleMealMenuDrawer() {
+      const p = document.getElementById('tenItemsPanel');
+      const btn = document.getElementById('btnToggleMealMenu');
+      if (!p) return;
+      const open = p.style.display === 'none' || !p.style.display;
+      p.style.display = open ? 'block' : 'none';
+      if (btn) btn.textContent = open ? '▲ بستن لیست غذای این وعده' : '📋 باز کردن لیست غذای این وعده';
+    }
+
+    function moveMedItem(id, delta, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = state.meds.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const target = idx + delta;
+      if (target < 0 || target >= state.meds.length) return;
+      const tmp = state.meds[idx];
+      state.meds[idx] = state.meds[target];
+      state.meds[target] = tmp;
+      save();
+    }
+
+    function movePresetItem(mealType, idx, delta) {
+      const list = state.presets[mealType];
+      if (!list) return;
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      save();
+    }
+
+    async function fetchWithTimeout(url, ms = 4500) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    async function checkGitHubLive() {
+      const ghEl = document.getElementById('ghBadge');
+      const t = new Date().toLocaleTimeString('fa-IR');
+      if (!ghEl) return;
+      try {
+        const res = await fetchWithTimeout('https://api.github.com/repos/h99769252-glitch/Vita');
+        if (res.ok) {
+          ghEl.textContent = `🟢 GitHub متصل (200 • ${t})`;
+        } else {
+          ghEl.textContent = `🟡 GitHub وضعیت ${res.status} (${t})`;
+        }
+      } catch (e) {
+        ghEl.textContent = `🔴 GitHub قطع (${t})`;
+      }
+    }
+
+    async function testGeminiConnection(showAlert = false) {
+      const bar = document.getElementById('aiConnStatus');
+      const t = new Date().toLocaleTimeString('fa-IR');
+      const key = (state.geminiApiKey || '').trim();
+      if (!key) {
+        if (bar) bar.textContent = `⚪ AI: کلید ثبت نشده (${t})`;
+        if (showAlert) alert('برای اتصال آنلاین به هوش مصنوعی، کلید Gemini API را در «⚙️ تنظیمات» وارد کنید.');
+        return;
+      }
+      if (bar) bar.textContent = `🔄 تست AI... (${t})`;
+      try {
+        const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const nowT = new Date().toLocaleTimeString('fa-IR');
+        if (res.ok) {
+          if (bar) bar.textContent = `🟢 AI متصل (200 • ${nowT})`;
+          if (showAlert) alert('اتصال به Gemini API برقرار است ✅');
+        } else {
+          if (bar) bar.textContent = `🔴 AI خطا ${res.status} (${nowT})`;
+          if (showAlert) alert('کلید API تایید نشد یا دسترسی محدود است.');
+        }
+      } catch (e) {
+        const nowT = new Date().toLocaleTimeString('fa-IR');
+        if (bar) bar.textContent = `🔴 AI قطع (${nowT})`;
+        if (showAlert) alert('اتصال به Gemini API قطع یا مسدود است.');
+      }
+    }
+
+    function runAllLiveChecks(showAlert = false) {
+      updateConnectionStatus();
+      checkGitHubLive();
+      testGeminiConnection(showAlert);
+    }
+
+    function startLiveMonitor() {
+      if (liveConnTimer) clearInterval(liveConnTimer);
+      runAllLiveChecks(false);
+      liveConnTimer = setInterval(() => runAllLiveChecks(false), 60000);
+    }
+
+    startLiveMonitor();
+    applyAppearanceSettings();
+      save();
+    }
+
+    function applyPrimaryColor(color) {
+      if (!state.theme) state.theme = {};
+      state.theme.primaryColor = color;
+      applyAppearanceSettings();
+      save();
+    }
+
+    function uploadBgImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        if (!state.theme) state.theme = {};
+        state.theme.bgDataUrl = ev.target.result;
+        applyAppearanceSettings();
+        save();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyBgOpacity(val) {
+      if (!state.theme) state.theme = {};
+      state.theme.bgOpacity = parseFloat(val);
+      applyAppearanceSettings();
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+      localStorage.setItem('vitaLongTermVault_v1', JSON.stringify(state));
+    }
+
+    function clearBgImage() {
+      if (!state.theme) state.theme = {};
+      state.theme.bgDataUrl = '';
+      applyAppearanceSettings();
+      save();
+    }
+
+
+
+    const COLOR_PALETTES = {
+      med_emerald: { label: 'سبز پزشکی لوکس', primary: '#059669', primaryDark: '#047857', bg: '#ECFDF5', border: '#A7F3D0', navActive: 'linear-gradient(135deg, rgba(249, 115, 22, 0.94), rgba(234, 88, 12, 0.90))' },
+      crimson_vita: { label: 'یاقوتی و نارنجی', primary: '#DC2626', primaryDark: '#B91C1C', bg: '#FEF2F2', border: '#FECACA', navActive: 'linear-gradient(135deg, rgba(251, 146, 60, 0.95), rgba(234, 88, 12, 0.90))' },
+      ocean_care: { label: 'اقیانوسی و کهربایی', primary: '#0284C7', primaryDark: '#0369A1', bg: '#F0F9FF', border: '#BAE6FD', navActive: 'linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(234, 88, 12, 0.90))' },
+      mint_royal: { label: 'نعنایی سلطنتی', primary: '#0D9488', primaryDark: '#0F766E', bg: '#F0FDFA', border: '#99F6E4', navActive: 'linear-gradient(135deg, rgba(234, 88, 12, 0.95), rgba(194, 65, 12, 0.90))' }
+    };
+
+    function setLedState(id, mode) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('on', 'off', 'checking');
+      if (mode) el.classList.add(mode);
+    }
+
+    function applyColorPalette(key) {
+      const pal = COLOR_PALETTES[key] || COLOR_PALETTES.med_emerald;
+      document.documentElement.style.setProperty('--primary', pal.primary);
+      document.documentElement.style.setProperty('--primary-dark', pal.primaryDark);
+      document.documentElement.style.setProperty('--bg', pal.bg);
+      document.documentElement.style.setProperty('--border', pal.border);
+      if (!state.theme) state.theme = {};
+      state.theme.palette = key;
+      state.theme.primaryColor = pal.primary;
+      document.querySelectorAll('.palette-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.palette === key);
+      });
+      const badge = document.getElementById('activePaletteBadge');
+      if (badge) badge.textContent = pal.label;
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+    }
+
+    const MOTIVATION_QUOTES = [
+      'هر قدم کوچک در سلامتی، آینده بزرگی می‌سازد.',
+      'نظم در مصرف دارو و آب، بزرگ‌ترین سپر بدن شماست.',
+      'پایش منظم قند و وزن یعنی آرامش خاطر بیشتر.',
+      'غذای سالم امروز، انرژی فردای شماست.'
+    ];
+    let quoteIdx = 0;
+    function cycleMotivationQuote() {
+      quoteIdx = (quoteIdx + 1) % MOTIVATION_QUOTES.length;
+      const el = document.getElementById('motivationText');
+      if (el) el.textContent = MOTIVATION_QUOTES[quoteIdx];
+    }
+
+    function jumpToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function setWaterExact() {
+      const inp = document.getElementById('waterExactInput');
+      if (!inp) return;
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val)) return alert('عدد لیوان را وارد کنید');
+      setWaterGlasses(val);
+      inp.value = '';
+    }
+
+    function toggleHerbalInput() {
+      const sel = document.getElementById('liquidTypeSelect');
+      const inp = document.getElementById('herbalNameInput');
+      if (!sel || !inp) return;
+      inp.style.display = sel.value === 'دمنوش' ? 'block' : 'none';
+    }
+
+    function addSelectedLiquid() {
+      const sel = document.getElementById('liquidTypeSelect');
+      const herb = (document.getElementById('herbalNameInput')?.value || '').trim();
+      const base = sel ? sel.value : 'آب';
+      const label = (base === 'دمنوش' && herb) ? `دمنوش ${herb}` : base;
+      if (base === 'آب') addWaterGlasses(1);
+      addDrink(label, '۱ لیوان/فنجان');
+      if (document.getElementById('herbalNameInput')) document.getElementById('herbalNameInput').value = '';
+    }
+
+    async function checkGitHubLive(showAlert = false) {
+      const ghEl = document.getElementById('ghBadge');
+      const t = new Date().toLocaleTimeString('fa-IR');
+      setLedState('ghLed', 'checking');
+      if (ghEl) ghEl.textContent = `GitHub: تست...`;
+      if (!navigator.onLine) {
+        setLedState('ghLed', 'off');
+        if (ghEl) ghEl.textContent = `GitHub: خاموش (${t})`;
+        if (showAlert) alert('اینترنت قطع است؛ وضعیت GitHub خاموش است.');
+        return;
+      }
+      try {
+        const res = await fetchWithTimeout('https://api.github.com/repos/h99769252-glitch/Vita');
+        if (res.ok) {
+          setLedState('ghLed', 'on');
+          if (ghEl) ghEl.textContent = `GitHub: روشن (${t})`;
+          if (showAlert) alert('اتصال GitHub روشن و فعال است ✅');
+        } else {
+          setLedState('ghLed', 'off');
+          if (ghEl) ghEl.textContent = `GitHub: خاموش (${res.status})`;
+          if (showAlert) alert('پاسخ GitHub ناموفق بود (خاموش).');
+        }
+      } catch (e) {
+        setLedState('ghLed', 'off');
+        if (ghEl) ghEl.textContent = `GitHub: خاموش (${t})`;
+        if (showAlert) alert('اتصال GitHub برقرار نشد (خاموش).');
+      }
+    }
+
+    async function testGeminiConnection(showAlert = false) {
+      const bar = document.getElementById('aiConnStatus');
+      const t = new Date().toLocaleTimeString('fa-IR');
+      const key = (state.geminiApiKey || '').trim();
+      if (!key || !navigator.onLine) {
+        setLedState('aiLed', 'off');
+        if (bar) bar.textContent = !key ? `AI: خاموش (بدون کلید)` : `AI: خاموش (آفلاین)`;
+        if (showAlert) alert(!key ? 'کلید Gemini API ثبت نشده است؛ وضعیت AI خاموش است.' : 'اینترنت قطع است؛ وضعیت AI خاموش است.');
+        return;
+      }
+      setLedState('aiLed', 'checking');
+      if (bar) bar.textContent = `AI: تست...`;
+      try {
+        const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const nowT = new Date().toLocaleTimeString('fa-IR');
+        if (res.ok) {
+          setLedState('aiLed', 'on');
+          if (bar) bar.textContent = `AI: روشن (${nowT})`;
+          if (showAlert) alert('اتصال Gemini API روشن و فعال است ✅');
+        } else {
+          setLedState('aiLed', 'off');
+          if (bar) bar.textContent = `AI: خاموش (${res.status})`;
+          if (showAlert) alert('کلید API تایید نشد (خاموش).');
+        }
+      } catch (e) {
+        setLedState('aiLed', 'off');
+        if (bar) bar.textContent = `AI: خاموش (${nowT})`;
+        if (showAlert) alert('اتصال Gemini API قطع است (خاموش).');
+      }
+    }
+
+    applyColorPalette((state.theme && state.theme.palette) || 'med_emerald');
+    applyAppearanceSettings();
+    renderAll();
+  </script>
+</body>
+</html>
