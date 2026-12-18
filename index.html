@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="application-name" content="Vita" />
-  <meta name="app-package" content="ir.vita.app.v4" />
+  <meta name="app-package" content="ir.vita.app.v7" />
   <title>Vita</title>
   <style>
     :root {
@@ -600,6 +600,28 @@
     }
     .alarm-banner.show { display: block; }
 
+  
+    /* Clean Large UI & Touch Targets */
+    body { font-size: 18px !important; line-height: 1.85 !important; }
+    .app-title { font-size: 24px !important; }
+    .app-date { font-size: 15px !important; }
+    .h-stat { font-size: 14px !important; padding: 10px 8px !important; }
+    .h-stat strong { font-size: 19px !important; }
+    .card-title { font-size: 19px !important; }
+    .chip { font-size: 15.5px !important; padding: 12px 18px !important; min-height: 48px !important; }
+    .med-info h4 { font-size: 18px !important; }
+    .med-info p { font-size: 15px !important; }
+    .med-check { width: 40px !important; height: 40px !important; font-size: 20px !important; }
+    .btn { font-size: 17px !important; padding: 15px 20px !important; min-height: 54px !important; }
+    .btn-sm { font-size: 15.5px !important; padding: 12px 16px !important; min-height: 48px !important; }
+    input, select, textarea { font-size: 17px !important; padding: 14px 16px !important; min-height: 54px !important; }
+    .log-item, .lab-card-item, .preset-item { font-size: 16px !important; padding: 12px 10px !important; }
+    .glass-cell { font-size: 14px !important; padding: 10px 4px !important; min-height: 46px !important; }
+    .drink-btn span { font-size: 15px !important; }
+    .nav-btn { font-size: 14px !important; padding: 6px 2px !important; }
+    .nav-btn .ico { font-size: 26px !important; }
+    .del-btn { font-size: 21px !important; min-width: 42px; min-height: 42px; }
+
   </style>
 </head>
 <body>
@@ -621,7 +643,7 @@
   <header class="app-header">
     <div class="header-top">
       <div>
-        <h1 class="app-title">Vita <span style="font-size:12px;opacity:.9;">v4</span></h1>
+        <h1 class="app-title">Vita <span style="font-size:12px;opacity:.9;">v7</span></h1>
         <div class="app-date" id="todayDate">--</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -630,6 +652,16 @@
         <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="resetDay()">ریست امروز</button>
       </div>
     </div>
+
+      <div id="onlineStatusBar" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.25);border-radius:12px;padding:6px 10px;font-size:12.5px;">
+        <span id="connBadge">🔄 بررسی وضعیت اتصال...</span>
+        <span id="ghBadge" style="opacity:0.95;">GitHub Pages: h99769252-glitch/Vita</span>
+      </div>
+      <div id="aiConnBar" style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);border-radius:12px;padding:6px 10px;font-size:12.5px;">
+        <span id="aiConnStatus">🤖 هوش مصنوعی: بررسی نشده</span>
+        <button class="btn btn-sm" style="width:auto;min-height:34px;padding:4px 12px;background:rgba(255,255,255,0.25);color:#fff;" onclick="testGeminiConnection()">اتصال به هوش مصنوعی</button>
+      </div>
+
     <div class="header-stats">
       <div class="h-stat">داروهای امروز<strong id="statMeds">۰ / ۶</strong></div>
       <div class="h-stat">کالری مصرفی<strong id="statCal">۰</strong></div>
@@ -678,15 +710,15 @@
       <!-- اتصال آنلاین به هوش مصنوعی (Gemini API) -->
       <div class="preset-box" style="border:1.5px solid var(--primary);">
         <div class="preset-header"><span>🤖 اتصال آنلاین مشاور هوشمند (Gemini API)</span></div>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.6;">
-          کلید API خود را از Google AI Studio وارد کنید تا بخش «مشاور هوشمند» به‌صورت آنلاین و بر اساس آخرین قند، وزن، آب و داروهای ثبت‌شده‌تان پاسخ بدهد.
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.6;">
+          کلید API خود را از Google AI Studio وارد کنید تا بخش «مشاور هوشمند» به‌صورت آنلاین پاسخ بدهد.
         </div>
         <input type="password" id="cfgGeminiApiKey" placeholder="کلید API را اینجا وارد کنید (AIza...)" style="direction:ltr;text-align:left;" />
         <div class="row">
           <button class="btn btn-primary btn-sm" onclick="saveGeminiKey()">💾 ذخیره کلید آنلاین</button>
           <button class="btn btn-outline btn-sm" onclick="clearGeminiKey()">حذف کلید</button>
         </div>
-        <div id="apiKeyStatus" style="font-size:11px;margin-top:6px;color:var(--muted);"></div>
+        <div id="apiKeyStatus" style="font-size:12px;margin-top:6px;color:var(--muted);"></div>
       </div>
 
       <!-- ویرایش هدف کالری و قد -->
@@ -767,7 +799,35 @@
         </div>
         <div id="medList"></div>
 
-        <div class="preset-box" style="margin-top:10px;">
+                <div id="medInlineEditor" class="preset-box" style="display:none;margin-top:10px;border:1.5px solid var(--primary);">
+          <div class="preset-header">
+            <span>✏️ ویرایش دارو، تایم و آلارم</span>
+            <button class="del-btn" onclick="closeMedInlineEditor()">✕</button>
+          </div>
+          <div class="row">
+            <input type="text" id="inlineMedName" placeholder="نام دارو" />
+            <input type="time" id="inlineMedTime" value="08:00" />
+          </div>
+          <div class="row">
+            <select id="inlineMedSlot">
+              <option value="morning">صبح و ناشتا</option>
+              <option value="meal">همراه غذا</option>
+              <option value="evening">عصر و شب</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:13px;margin-bottom:8px;">
+              <input type="checkbox" id="inlineMedAlarm" style="width:auto;min-height:auto;margin:0;" checked />
+              <span>آلارم ساعت دارو فعال باشد</span>
+            </label>
+          </div>
+          <input type="text" id="inlineMedNote" placeholder="توضیح مصرف" />
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="saveMedInlineEditor()">💾 ذخیره تغییرات</button>
+            <button class="btn btn-coral btn-sm" onclick="deleteMedFromInlineEditor()">🗑 حذف دارو</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="toggleMedManagePanel()">⚙️ ویرایش / حذف / اضافه دارو</button>
+
+        <div class="preset-box" id="medManagePanel" style="display:none;margin-top:10px;">
           <div class="preset-header">
             <span>➕ ثبت / ویرایش دارو (تا ۱۰ دارو در روز + تایم و آلارم)</span>
             <span class="badge badge-teal" id="medCapBadge">حداکثر ۱۰ دارو</span>
@@ -1066,7 +1126,7 @@
       <div class="card">
         <div class="card-title">
           <span>🤖 هوش مصنوعی مشاور سلامت</span>
-          <span class="badge badge-teal" id="aiModeBadge">آفلاین (قابل اتصال آنلاین)</span>
+          <span class="badge badge-teal">تحلیل داده‌های شما</span>
         </div>
         <p style="font-size:11.5px;color:var(--muted);margin-top:0;line-height:1.6;">
           سوال خود را بنویسید یا دکمه‌های سریع را بزنید تا بر اساس آخرین قند، وزن، آب و داروهای ثبت‌شده راهنمایی اولیه دریافت کنید.
@@ -1431,11 +1491,19 @@
       const mealType = document.getElementById('mealType').value;
       const idx = document.getElementById('presetSelect').value;
       const grams = parseFloat(document.getElementById('mealGrams').value) || 0;
-      if (idx !== "" && grams > 0) {
+      if (grams <= 0) return;
+      if (idx !== "") {
         const item = state.presets[mealType][idx];
         if (item) {
           document.getElementById('mealCal').value = Math.round((grams / 100) * item.calPer100);
+          return;
         }
+      }
+      const name = (document.getElementById('mealName').value || '').trim();
+      const list = (state.presets && state.presets[mealType]) || [];
+      const found = list.find(it => it.name === name);
+      if (found) {
+        document.getElementById('mealCal').value = Math.round((grams / 100) * found.calPer100);
       }
     }
 
@@ -1448,12 +1516,24 @@
       save();
     }
 
+    function calcMealCalories(type, name, grams, calInput) {
+      const g = parseFloat(grams) || 0;
+      const c = parseFloat(calInput) || 0;
+      if (c > 0) return Math.round(c);
+      const list = (state.presets && state.presets[type]) || [];
+      const found = list.find(it => it.name === name);
+      if (found && g > 0) return Math.round((g / 100) * (parseFloat(found.calPer100) || 0));
+      if (g > 0) return Math.round(g * 1.2);
+      return 0;
+    }
+
     function addMeal() {
       const type = document.getElementById('mealType').value;
       const name = document.getElementById('mealName').value.trim();
       const grams = parseFloat(document.getElementById('mealGrams').value) || 0;
-      const cal = parseInt(document.getElementById('mealCal').value) || 0;
+      const rawCal = document.getElementById('mealCal').value;
       if (!name) return alert('نام خوراکی را وارد کنید');
+      const cal = calcMealCalories(type, name, grams, rawCal);
       state.meals.unshift({ type, name, grams, cal });
       document.getElementById('mealName').value = '';
       document.getElementById('mealGrams').value = '';
@@ -1731,7 +1811,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'vita-v4-backup.json';
+      a.download = 'vita-v7-backup.json';
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1824,10 +1904,13 @@
       document.getElementById('medList').innerHTML = filteredMeds.map(m => `
         <div class="med-item ${m.done ? 'done' : ''}" onclick="toggleMed(${m.id})">
           <div class="med-info">
-            <h4>${m.name}</h4>
+            <h4>${m.name} <span class="badge badge-yellow">⏰ ${m.time || '08:00'}</span></h4>
             <p>${m.fa}</p>
           </div>
-          <div class="med-check">✓</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 10px;min-height:38px;" onclick="openMedInlineEditor(${m.id}, event)" title="ویرایش تایم و آلارم">✏️</button>
+            <div class="med-check">✓</div>
+          </div>
         </div>
       `).join('');
 
@@ -2171,7 +2254,7 @@
       const dayKey = now.toISOString().slice(0, 10);
 
       (state.meds || []).forEach(m => {
-        if (!m.done && m.time === cur) {
+        if (!m.done && m.alarm !== false && m.time === cur) {
           const k = `${dayKey}-med-${m.id}-${cur}`;
           if (!firedAlarmKeys.has(k)) {
             firedAlarmKeys.add(k);
@@ -2201,9 +2284,8 @@
             <h4>${m.name} <span class="badge badge-yellow">⏰ ${m.time || '08:00'}</span></h4>
             <p>${m.fa}</p>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button class="btn btn-outline btn-sm" style="width:auto;padding:5px 8px;min-height:32px;" onclick="startEditMed(${m.id}, event)">✏️</button>
-            <button class="del-btn" onclick="deleteMedItem(${m.id}, event)">✕</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 10px;min-height:38px;" onclick="openMedInlineEditor(${m.id}, event)" title="ویرایش تایم و آلارم">✏️</button>
             <div class="med-check">✓</div>
           </div>
         </div>
@@ -2294,91 +2376,23 @@
     }
 
     // AI Health Advisor (rule-based local analysis of user's own logged data)
-    function updateAiModeBadge() {
-      const badge = document.getElementById('aiModeBadge');
-      const status = document.getElementById('apiKeyStatus');
-      const hasKey = !!(state.geminiApiKey && state.geminiApiKey.trim());
-      if (badge) {
-        badge.textContent = hasKey ? 'آنلاین (متصل به Gemini) ✅' : 'آفلاین (قابل اتصال آنلاین)';
-        badge.className = hasKey ? 'badge badge-mint' : 'badge badge-teal';
-      }
-      if (status) {
-        status.textContent = hasKey ? '✅ کلید API ذخیره شده و مشاور هوشمند روی حالت آنلاین است.' : 'کلیدی ثبت نشده است؛ فعلاً از تحلیل آفلاین استفاده می‌شود.';
-      }
-    }
-
-    function saveGeminiKey() {
-      const key = (document.getElementById('cfgGeminiApiKey')?.value || '').trim();
-      if (!key) return alert('لطفاً کلید API را وارد کنید');
-      state.geminiApiKey = key;
-      save();
-      updateAiModeBadge();
-      alert('کلید آنلاین Gemini با موفقیت ذخیره شد ✅');
-    }
-
-    function clearGeminiKey() {
-      state.geminiApiKey = '';
-      if (document.getElementById('cfgGeminiApiKey')) document.getElementById('cfgGeminiApiKey').value = '';
-      save();
-      updateAiModeBadge();
-    }
-
-    async function askAI(presetQuery) {
+    function askAI(presetQuery) {
       const q = (presetQuery || document.getElementById('aiPrompt').value || '').trim();
       const box = document.getElementById('aiResponseBox');
       box.style.display = 'block';
       const wg = state.waterGlasses || 0;
       const totalCal = state.meals.reduce((s, x) => s + x.cal, 0);
       const latestBS = state.bs[0];
-      const latestW = state.weights[0];
-      const doneMeds = state.meds.filter(m => m.done).map(m => m.name);
-      const apiKey = (state.geminiApiKey || '').trim();
-
-      if (apiKey && q) {
-        box.innerHTML = '<strong>🤖 در حال اتصال آنلاین به مشاور هوشمند...</strong>';
-        const contextSummary = [
-          `آب مصرفی امروز: ${wg} از ۳۰ لیوان`,
-          `کالری مصرفی امروز: ${totalCal} از ${state.calGoal || 1800}`,
-          `آخرین قند خون: ${latestBS ? latestBS.val + ' (' + latestBS.time + ')' : 'ثبت نشده'}`,
-          `آخرین وزن: ${latestW ? latestW.w + ' کیلوگرم (BMI: ' + latestW.bmi + ')' : 'ثبت نشده'}`,
-          `داروهای مصرف‌شده امروز: ${doneMeds.length ? doneMeds.join(', ') : 'هنوز تیک نخورده'}`,
-          `کل داروها: ${state.meds.map(m => m.name).join(', ')}`
-        ].join(' | ');
-
-        try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `تو یک مشاور سلامت فارسی‌زبان در اپلیکیشن Vita هستی. با توجه به داده‌های فعلی کاربر پاسخ کوتاه، دقیق، کاربردی و غیرتشخیصی بده و در پایان یادآور شو که جایگزین نظر پزشک نیست.
-داده‌های کاربر: ${contextSummary}
-سوال کاربر: ${q}`
-                }]
-              }]
-            })
-          });
-          const data = await resp.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) {
-            box.innerHTML = `<strong>🤖 پاسخ آنلاین مشاور هوشمند:</strong><br>${reply.replace(/
-/g, '<br>')}`;
-            return;
-          }
-        } catch (err) {
-          // fall back to offline analysis below
-        }
-      }
-
+      const doneMeds = state.meds.filter(m => m.done).length;
       const lines = [];
+
       if (q.includes("دارو") || q.includes("تداخل")) {
         lines.push("• لووتیروکسین ۱۰۰ را ناشتا با آب ساده و با فاصله ۳۰ تا ۶۰ دقیقه از صبحانه، قهوه و مکمل‌ها مصرف کنید.");
         lines.push("• گلیکلازید و پگلیمت را همراه غذا بخورید تا ریسک افت قند و ناراحتی معده کم شود.");
-        lines.push(`• امروز ${doneMeds.length} از ${state.meds.length} داروی خود را تیک زده‌اید.`);
+        lines.push(`• امروز ${doneMeds} از ${state.meds.length} داروی خود را تیک زده‌اید.`);
       } else {
         lines.push(`• مصرف آب امروز: ${wg} از ۳۰ لیوان ${wg < 8 ? '(پیشنهاد: مصرف آب را کمی بیشتر کنید)' : '(روند خوبی دارد)'}.`);
-        lines.push(`• کالری ثبت‌شده امروز: ${totalCal} کالری ${totalCal > (state.calGoal || 1800) ? '(کمی بالاتر از هدف روزانه)' : '(در محدوده مناسب)'}.`);
+        lines.push(`• کالری ثبت‌شده امروز: ${totalCal} کالری ${totalCal > 1800 ? '(کمی بالاتر از هدف ۱۸۰۰)' : '(در محدوده مناسب)'}.`);
         if (latestBS) {
           lines.push(`• آخرین قند خون (${latestBS.time}): ${latestBS.val} ${latestBS.val < 70 ? '⚠️ پایین — خطر افت قند' : (latestBS.val > 140 ? '⚠️ بالاتر از محدوده هدف' : '✅ در محدوده مناسب')}.`);
         } else {
@@ -2387,7 +2401,7 @@
         lines.push("• یادآوری: این تحلیل اولیه و آموزشی است و جایگزین تشخیص پزشک نیست.");
       }
 
-      box.innerHTML = `<strong>🤖 پاسخ مشاور هوشمند (آفلاین):</strong><br>` + lines.join("<br>");
+      box.innerHTML = `<strong>🤖 پاسخ مشاور هوشمند:</strong><br>` + lines.join("<br>");
     }
 
     
@@ -2398,8 +2412,6 @@
       p.style.display = open ? 'block' : 'none';
       if (open) {
         document.getElementById('cfgCalGoal').value = state.calGoal || 1800;
-        if (document.getElementById('cfgGeminiApiKey')) document.getElementById('cfgGeminiApiKey').value = state.geminiApiKey || '';
-        updateAiModeBadge();
         document.getElementById('cfgHeight').value = state.heightCm || document.getElementById('heightVal').value || 175;
         populateMedEditDropdown();
         loadPresetListToEdit();
@@ -2542,7 +2554,157 @@
     function toggleDarkMode() {
       if (!state.theme) state.theme = {};
       state.theme.darkMode = !state.theme.darkMode;
-      applyAppearanceSettings();
+      
+    function toggleMedAlarm(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      m.alarm = (m.alarm === false) ? true : false;
+      if (m.alarm && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      save();
+    }
+
+    function testMedAlarm(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      triggerAlarm(`تست آلارم دارو: ${m.name} (${m.time || '08:00'})`);
+    }
+
+    function updateConnectionStatus() {
+      const connEl = document.getElementById('connBadge');
+      const ghEl = document.getElementById('ghBadge');
+      const isOnline = navigator.onLine;
+      const isGitHubPages = location.hostname.includes('github.io');
+      if (connEl) {
+        connEl.textContent = isOnline ? '🟢 آنلاین (متصل به اینترنت)' : '🔴 آفلاین (بدون اینترنت)';
+      }
+      if (ghEl) {
+        ghEl.textContent = isGitHubPages
+          ? `✅ متصل به GitHub Pages (${location.host})`
+          : '📁 حالت فایل محلی (غیر GitHub Pages)';
+      }
+    }
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+
+    updateConnectionStatus();
+    
+    let activeInlineMedId = null;
+
+    function openMedInlineEditor(id, ev) {
+      if (ev) ev.stopPropagation();
+      const m = state.meds.find(x => x.id === id);
+      if (!m) return;
+      activeInlineMedId = id;
+      document.getElementById('inlineMedName').value = m.name || '';
+      document.getElementById('inlineMedTime').value = m.time || '08:00';
+      document.getElementById('inlineMedSlot').value = m.slot || 'morning';
+      document.getElementById('inlineMedAlarm').checked = (m.alarm !== false);
+      document.getElementById('inlineMedNote').value = (m.fa || '').split('•')[0].trim();
+      const panel = document.getElementById('medInlineEditor');
+      if (panel) panel.style.display = 'block';
+    }
+
+    function closeMedInlineEditor() {
+      activeInlineMedId = null;
+      const panel = document.getElementById('medInlineEditor');
+      if (panel) panel.style.display = 'none';
+    }
+
+    function saveMedInlineEditor() {
+      if (activeInlineMedId === null) return;
+      const m = state.meds.find(x => x.id === activeInlineMedId);
+      if (!m) return;
+      const name = document.getElementById('inlineMedName').value.trim();
+      const time = document.getElementById('inlineMedTime').value || '08:00';
+      const slot = document.getElementById('inlineMedSlot').value;
+      const alarm = document.getElementById('inlineMedAlarm').checked;
+      const note = document.getElementById('inlineMedNote').value.trim() || 'طبق دستور پزشک';
+      if (name) m.name = name;
+      m.time = time;
+      m.slot = slot;
+      m.alarm = alarm;
+      m.fa = `${note} • ساعت ${time} • ${alarm ? 'آلارم روشن' : 'آلارم خاموش'}`;
+      if (alarm && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      closeMedInlineEditor();
+      save();
+    }
+
+    function deleteMedFromInlineEditor() {
+      if (activeInlineMedId === null) return;
+      state.meds = state.meds.filter(x => x.id !== activeInlineMedId);
+      closeMedInlineEditor();
+      save();
+    }
+
+    function toggleMedManagePanel() {
+      const p = document.getElementById('medManagePanel');
+      if (!p) return;
+      p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+    }
+
+    function saveGeminiKey() {
+      const inp = document.getElementById('cfgGeminiApiKey');
+      const key = (inp ? inp.value : '').trim();
+      if (!key) return alert('کلید Gemini API را وارد کنید');
+      state.geminiApiKey = key;
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+      localStorage.setItem('vitaLongTermVault_v1', JSON.stringify(state));
+      updateGeminiKeyStatus();
+      alert('کلید آنلاین Gemini ذخیره شد ✅');
+    }
+
+    function clearGeminiKey() {
+      state.geminiApiKey = '';
+      if (document.getElementById('cfgGeminiApiKey')) document.getElementById('cfgGeminiApiKey').value = '';
+      localStorage.setItem('vitaAppData_v1', JSON.stringify(state));
+      localStorage.setItem('vitaLongTermVault_v1', JSON.stringify(state));
+      updateGeminiKeyStatus();
+    }
+
+    function updateGeminiKeyStatus() {
+      const st = document.getElementById('apiKeyStatus');
+      const bar = document.getElementById('aiConnStatus');
+      const hasKey = !!(state.geminiApiKey && state.geminiApiKey.trim());
+      if (st) {
+        st.textContent = hasKey ? '✅ کلید API ذخیره شده است (آماده پاسخ آنلاین)' : '⚪ کلیدی ثبت نشده است (حالت مشاور محلی)';
+      }
+      if (bar) {
+        bar.textContent = hasKey ? '🟢 هوش مصنوعی: کلید API آماده است' : '⚪ هوش مصنوعی: اتصال زنده به چت نیست (کلید وارد کنید)';
+      }
+    }
+
+    async function testGeminiConnection() {
+      const bar = document.getElementById('aiConnStatus');
+      const key = (state.geminiApiKey || '').trim();
+      if (!key) {
+        if (bar) bar.textContent = '⚠️ اتصال مستقیم به چت برقرار نیست؛ کلید API را در تنظیمات وارد کنید';
+        alert('اتصال مستقیم و لحظه‌ای به چت در نسخه تحت‌وب فعال نیست. برای اتصال آنلاین، کلید Gemini API را در «⚙️ تنظیمات» وارد کنید.');
+        return;
+      }
+      if (bar) bar.textContent = '🔄 در حال تست اتصال به Gemini API...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (res.ok) {
+          if (bar) bar.textContent = '✅ متصل به Gemini API (آنلاین)';
+          alert('اتصال به Gemini API برقرار است ✅');
+        } else {
+          if (bar) bar.textContent = '❌ خطا در کلید یا اتصال API';
+          alert('کلید API تایید نشد یا دسترسی شبکه محدود است.');
+        }
+      } catch (e) {
+        if (bar) bar.textContent = '🔴 خطای شبکه در تست اتصال';
+      }
+    }
+
+    updateGeminiKeyStatus();
+    applyAppearanceSettings();
       save();
     }
 
@@ -2583,7 +2745,6 @@
 
 
     applyAppearanceSettings();
-    updateAiModeBadge();
     renderAll();
   </script>
 </body>
